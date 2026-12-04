@@ -1,4 +1,4 @@
-<x-layouts.app title="Audit & Rekap Shift Kasir" subtitle="Laporan pergantian shift kasir, rekonsiliasi laci kasir, dan selisih modal operasional">
+<x-layouts.app title="Cashier Shift Audit & Recap" subtitle="Cashier shift handover reports, cash drawer reconciliation, and operational cash variance">
     <div class="space-y-6">
         <!-- ======================================================== -->
         <!-- SUMMARY CARDS: Metrik Rekonsiliasi Kas Shift             -->
@@ -7,44 +7,44 @@
             <!-- 1. Total Modal Awal -->
             <div class="bg-white rounded-3xl p-5 border border-gray-100 shadow-soft">
                 <div class="flex items-center justify-between mb-2">
-                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-gray-400">Total Modal Awal</span>
-                    <span class="text-xs bg-gray-100 text-gray-700 font-bold px-2 py-0.5 rounded-lg">Kas Keluar</span>
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-gray-400">Total Starting Cash</span>
+                    <span class="text-xs bg-gray-100 text-gray-700 font-bold px-2 py-0.5 rounded-lg">Cash Out</span>
                 </div>
                 <p class="text-2xl font-black font-mono text-gray-900 tracking-tight">
                     Rp {{ number_format($totalStartingCash, 0, ',', '.') }}
                 </p>
                 <p class="text-[11px] text-gray-400 mt-1">
-                    Akumulasi saldo kas awal semua shift
+                    Accumulated starting cash balance across all shifts
                 </p>
             </div>
 
             <!-- 2. Total Kas Aktual Disetor -->
             <div class="bg-white rounded-3xl p-5 border border-gray-100 shadow-soft">
                 <div class="flex items-center justify-between mb-2">
-                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-gray-400">Kas Fisik Disetor</span>
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-gray-400">Actual Cash Deposited</span>
                     <span class="text-xs bg-emerald-50 text-emerald-600 font-bold px-2 py-0.5 rounded-lg">Shift Closed</span>
                 </div>
                 <p class="text-2xl font-black font-mono text-emerald-600 tracking-tight">
                     Rp {{ number_format($totalActualCash, 0, ',', '.') }}
                 </p>
                 <p class="text-[11px] text-gray-400 mt-1">
-                    Total uang tunai fisik yang dihitung kasir
+                    Total physical cash counted by cashiers
                 </p>
             </div>
 
             <!-- 3. Total Selisih Kas (Variance) -->
             <div class="bg-white rounded-3xl p-5 border border-gray-100 shadow-soft">
                 <div class="flex items-center justify-between mb-2">
-                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-gray-400">Total Selisih (Variance)</span>
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-gray-400">Total Cash Variance</span>
                     <span class="text-xs {{ $totalVariance == 0 ? 'bg-emerald-50 text-emerald-600' : ($totalVariance > 0 ? 'bg-amber-50 text-amber-600' : 'bg-rose-50 text-rose-600') }} font-bold px-2 py-0.5 rounded-lg">
-                        {{ $totalVariance == 0 ? 'Klop / Seimbang' : ($totalVariance > 0 ? 'Surplus' : 'Defisit') }}
+                        {{ $totalVariance == 0 ? 'Balanced' : ($totalVariance > 0 ? 'Surplus' : 'Deficit') }}
                     </span>
                 </div>
                 <p class="text-2xl font-black font-mono {{ $totalVariance == 0 ? 'text-gray-900' : ($totalVariance > 0 ? 'text-amber-500' : 'text-rose-600') }} tracking-tight">
                     {{ $totalVariance >= 0 ? '+' : '' }}Rp {{ number_format($totalVariance, 0, ',', '.') }}
                 </p>
                 <p class="text-[11px] text-gray-400 mt-1">
-                    Selisih kas aktual terhadap kas yang diharapkan
+                    Difference between actual cash and expected cash
                 </p>
             </div>
         </div>
@@ -58,7 +58,7 @@
                     <!-- Filter Kasir -->
                     <div>
                         <select name="user_id" class="px-3.5 py-2 bg-gray-50 border border-gray-200 rounded-2xl text-xs font-bold text-gray-700 focus:outline-none focus:ring-1 focus:ring-[#FF6B00]">
-                            <option value="">Semua Kasir (Staff)</option>
+                            <option value="">All Cashiers (Staff)</option>
                             @foreach ($cashiers as $c)
                                 <option value="{{ $c->id }}" {{ request('user_id') == $c->id ? 'selected' : '' }}>
                                     {{ $c->name }} ({{ $c->email }})
@@ -70,9 +70,9 @@
                     <!-- Filter Status -->
                     <div>
                         <select name="status" class="px-3.5 py-2 bg-gray-50 border border-gray-200 rounded-2xl text-xs font-bold text-gray-700 focus:outline-none focus:ring-1 focus:ring-[#FF6B00]">
-                            <option value="">Semua Status</option>
-                            <option value="open" {{ request('status') === 'open' ? 'selected' : '' }}>Sedang Aktif (Open)</option>
-                            <option value="closed" {{ request('status') === 'closed' ? 'selected' : '' }}>Telah Ditutup (Closed)</option>
+                            <option value="">All Statuses</option>
+                            <option value="open" {{ request('status') === 'open' ? 'selected' : '' }}>Active (Open)</option>
+                            <option value="closed" {{ request('status') === 'closed' ? 'selected' : '' }}>Closed</option>
                         </select>
                     </div>
 
@@ -89,7 +89,7 @@
                 </div>
 
                 <div class="text-xs font-bold text-gray-400">
-                    Menampilkan {{ $shifts->total() }} Sesi Shift
+                    Showing {{ $shifts->total() }} Shift Sessions
                 </div>
             </form>
         </div>
@@ -102,14 +102,14 @@
                 <table class="w-full text-left text-xs">
                     <thead>
                         <tr class="border-b border-gray-100 text-gray-400 uppercase tracking-wider">
-                            <th class="pb-3 font-extrabold">ID / Kasir</th>
-                            <th class="pb-3 font-extrabold">Waktu Mulai & Tutup</th>
-                            <th class="pb-3 font-extrabold text-right">Modal Awal</th>
-                            <th class="pb-3 font-extrabold text-right">Kas Diharapkan</th>
-                            <th class="pb-3 font-extrabold text-right">Kas Aktual</th>
-                            <th class="pb-3 font-extrabold text-center">Selisih (Variance)</th>
+                            <th class="pb-3 font-extrabold">ID / Cashier</th>
+                            <th class="pb-3 font-extrabold">Start & Close Time</th>
+                            <th class="pb-3 font-extrabold text-right">Starting Cash</th>
+                            <th class="pb-3 font-extrabold text-right">Expected Cash</th>
+                            <th class="pb-3 font-extrabold text-right">Actual Cash</th>
+                            <th class="pb-3 font-extrabold text-center">Variance</th>
                             <th class="pb-3 font-extrabold text-center">Status</th>
-                            <th class="pb-3 font-extrabold">Catatan Penutupan</th>
+                            <th class="pb-3 font-extrabold">Closing Notes</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-50 font-medium">
@@ -122,7 +122,7 @@
                                             {{ strtoupper(substr($shift->user?->name ?? 'K', 0, 1)) }}
                                         </div>
                                         <div>
-                                            <p class="font-bold text-gray-900">{{ $shift->user?->name ?? 'Kasir #' . $shift->user_id }}</p>
+                                            <p class="font-bold text-gray-900">{{ $shift->user?->name ?? 'Cashier #' . $shift->user_id }}</p>
                                             <p class="text-[10px] text-gray-400 font-mono">Shift #{{ $shift->id }}</p>
                                         </div>
                                     </div>
@@ -131,10 +131,10 @@
                                 <!-- Waktu -->
                                 <td class="py-3.5 text-gray-600 font-mono text-[11px]">
                                     <div>
-                                        <span class="text-gray-400">Buka:</span> {{ $shift->start_time ? $shift->start_time->format('d/m/Y H:i') : '-' }}
+                                        <span class="text-gray-400">Open:</span> {{ $shift->start_time ? $shift->start_time->format('d/m/Y H:i') : '-' }}
                                     </div>
                                     <div>
-                                        <span class="text-gray-400">Tutup:</span> {{ $shift->end_time ? $shift->end_time->format('d/m/Y H:i') : 'Masih Berjalan' }}
+                                        <span class="text-gray-400">Close:</span> {{ $shift->end_time ? $shift->end_time->format('d/m/Y H:i') : 'Still Active' }}
                                     </div>
                                 </td>
 
@@ -157,7 +157,7 @@
                                     @if ($shift->actual_cash !== null)
                                         Rp {{ number_format($shift->actual_cash, 0, ',', '.') }}
                                     @else
-                                        <span class="text-gray-400 text-[10px] font-sans">Belum dihitung</span>
+                                        <span class="text-gray-400 text-[10px] font-sans">Not counted yet</span>
                                     @endif
                                 </td>
 
@@ -166,7 +166,7 @@
                                     @if ($shift->status === 'closed')
                                         @if ($shift->difference == 0)
                                             <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-600">
-                                                ✓ Seimbang (Rp 0)
+                                                ✓ Balanced (Rp 0)
                                             </span>
                                         @elseif ($shift->difference > 0)
                                             <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-600">
@@ -174,12 +174,12 @@
                                             </span>
                                         @else
                                             <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-rose-50 text-rose-600">
-                                                -Rp {{ number_format(abs($shift->difference), 0, ',', '.') }} (Kurang)
+                                                -Rp {{ number_format(abs($shift->difference), 0, ',', '.') }} (Short)
                                             </span>
                                         @endif
                                     @else
                                         <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-gray-100 text-gray-500">
-                                            Shift Aktif
+                                            Active Shift
                                         </span>
                                     @endif
                                 </td>
@@ -187,7 +187,7 @@
                                 <!-- Status -->
                                 <td class="py-3.5 text-center">
                                     <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase {{ $shift->status === 'open' ? 'bg-blue-50 text-blue-600 animate-pulse' : 'bg-gray-100 text-gray-600' }}">
-                                        {{ $shift->status === 'open' ? 'Aktif' : 'Selesai' }}
+                                        {{ $shift->status === 'open' ? 'Active' : 'Closed' }}
                                     </span>
                                 </td>
 
@@ -199,7 +199,7 @@
                         @empty
                             <tr>
                                 <td colspan="8" class="py-8 text-center text-gray-400">
-                                    Belum ada catatan pergantian shift kasir.
+                                    No cashier shift handover records found yet.
                                 </td>
                             </tr>
                         @endforelse

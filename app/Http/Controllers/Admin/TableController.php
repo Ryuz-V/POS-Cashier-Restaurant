@@ -43,48 +43,48 @@ class TableController extends Controller
 
         ActivityLog::log(
             'CREATE_TABLE',
-            "Administrator menambahkan meja baru: {$table->name} ({$table->number})"
+            "Administrator added a new table: {$table->name} ({$table->number})"
         );
 
         if ($request->wantsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => "Meja {$table->name} berhasil ditambahkan!",
+                'message' => "Table {$table->name} added successfully!",
                 'data' => $table,
             ], 201);
         }
 
         return redirect()->route('admin.tables.index')
-            ->with('success', "Meja {$table->name} berhasil ditambahkan!");
+            ->with('success', "Table {$table->name} added successfully!");
     }
 
     public function update(Request $request, Table $table)
     {
         $validated = $request->validate([
-            'number' => ['required', 'string', 'max:20', 'unique:tables,number,' . $table->id],
-            'name' => ['required', 'string', 'max:50'],
-            'capacity' => ['required', 'integer', 'min:1'],
-            'location' => ['required', 'string', 'max:50'],
-            'status' => ['required', 'in:available,occupied,reserved,cleaning'],
+            'number' => ['sometimes', 'required', 'string', 'max:20', 'unique:tables,number,' . $table->id],
+            'name' => ['sometimes', 'required', 'string', 'max:50'],
+            'capacity' => ['sometimes', 'required', 'integer', 'min:1'],
+            'location' => ['sometimes', 'required', 'string', 'max:50'],
+            'status' => ['sometimes', 'required', 'in:available,occupied,reserved,cleaning'],
         ]);
 
         $table->update($validated);
 
         ActivityLog::log(
             'UPDATE_TABLE',
-            "Administrator memperbarui data meja: {$table->name}"
+            "Administrator updated table: {$table->name}"
         );
 
         if ($request->wantsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => "Data meja {$table->name} berhasil diperbarui!",
+                'message' => "Table {$table->name} updated successfully!",
                 'data' => $table,
             ]);
         }
 
         return redirect()->route('admin.tables.index')
-            ->with('success', "Data meja {$table->name} berhasil diperbarui!");
+            ->with('success', "Table {$table->name} updated successfully!");
     }
 
     public function destroy(Request $request, Table $table)
@@ -93,10 +93,10 @@ class TableController extends Controller
             if ($request->wantsJson()) {
                 return response()->json([
                     'success' => false,
-                    'message' => "Meja {$table->name} sedang memiliki pesanan aktif dan tidak dapat dihapus."
+                    'message' => "Table {$table->name} currently has an active order and cannot be deleted."
                 ], 422);
             }
-            return back()->with('error', "Meja {$table->name} sedang memiliki pesanan aktif dan tidak dapat dihapus.");
+            return back()->with('error', "Table {$table->name} currently has an active order and cannot be deleted.");
         }
 
         $name = $table->name;
@@ -104,17 +104,17 @@ class TableController extends Controller
 
         ActivityLog::log(
             'DELETE_TABLE',
-            "Administrator menghapus meja: {$name}"
+            "Administrator deleted table: {$name}"
         );
 
         if ($request->wantsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => "Meja {$name} berhasil dihapus."
+                'message' => "Table {$name} deleted successfully."
             ]);
         }
 
         return redirect()->route('admin.tables.index')
-            ->with('success', "Meja {$name} berhasil dihapus.");
+            ->with('success', "Table {$name} deleted successfully.");
     }
 }

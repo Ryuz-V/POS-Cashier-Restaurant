@@ -1,4 +1,4 @@
-<x-layouts.app title="Dashboard Koki - Kitchen Display System (KDS)" :withHeader="false">
+<x-layouts.app title="Chef Dashboard - Kitchen Display System (KDS)" :withHeader="false">
     <div x-data="{
         soundAlert: true,
         activeStation: 'all',
@@ -64,7 +64,7 @@
                 osc.start();
                 osc.stop(ctx.currentTime + 0.45);
             } catch (err) {
-                console.warn('AudioContext belum dapat diputar otomatis sebelum interaksi pengguna.');
+                console.warn('AudioContext cannot be played automatically before user interaction.');
             }
         },
 
@@ -149,7 +149,7 @@
                     }
                 }
             } catch (err) {
-                alert('Gagal memperbarui status dapur: ' + err.message);
+                alert('Failed to update kitchen status: ' + err.message);
             }
         },
 
@@ -179,7 +179,7 @@
         // Batalkan Item Khusus
         openCancelItemModal(item) {
             this.activeItemForCancel = item;
-            this.cancelReasonText = 'Bahan baku habis mendadak';
+            this.cancelReasonText = 'Ingredient unexpectedly out of stock';
             this.cancelModalOpen = true;
         },
 
@@ -204,7 +204,7 @@
                     this.cancelModalOpen = false;
                 }
             } catch (err) {
-                alert('Gagal membatalkan item: ' + err.message);
+                alert('Failed to cancel item: ' + err.message);
             }
         },
 
@@ -225,7 +225,7 @@
                     menu.is_available = res.is_available;
                 }
             } catch (err) {
-                alert('Gagal mengubah ketersediaan menu: ' + err.message);
+                alert('Failed to update menu availability: ' + err.message);
             }
         },
 
@@ -259,7 +259,7 @@
                         Kitchen Display System (KDS)
                     </h1>
                     <p class="text-xs text-gray-400 mt-1">
-                        Antrean dapur real-time FIFO dengan timer otomatis & peringatan visual
+                        Real-time FIFO kitchen queue with automatic timer & visual alerts
                     </p>
                 </div>
             </div>
@@ -277,13 +277,13 @@
                 <button type="button" @click="soundAlert = !soundAlert; if (soundAlert) playChime();"
                     class="px-3.5 py-1.5 rounded-xl border text-xs font-bold transition-all flex items-center space-x-1.5 shadow-xs"
                     :class="soundAlert ? 'bg-orange-50 border-orange-200 text-[#FF6B00]' : 'bg-gray-50 border-gray-200 text-gray-400'">
-                    <span x-text="soundAlert ? '🔔 Audio: Aktif' : '🔕 Audio: Bisu'"></span>
+                    <span x-text="soundAlert ? '🔔 Audio: On' : '🔕 Audio: Muted'"></span>
                 </button>
 
                 <!-- Sold-Out Quick Drawer Button -->
                 <button type="button" @click="showSoldOutModal = true"
                     class="px-3.5 py-1.5 rounded-xl bg-gray-900 hover:bg-gray-800 text-white text-xs font-bold shadow-sm transition-colors flex items-center space-x-1.5">
-                    <span>🛑 Kelola Sold Out</span>
+                    <span>🛑 Manage Sold Out</span>
                 </button>
             </div>
         </header>
@@ -299,22 +299,22 @@
                     <button type="button" @click="activeStation = 'all'"
                         class="px-4 py-2 rounded-xl transition-all"
                         :class="activeStation === 'all' ? 'bg-[#FF6B00] text-white shadow-md shadow-orange-500/20' : 'bg-white text-gray-600 border border-gray-200/80 hover:bg-gray-50'">
-                        Semua Stasiun (<span x-text="orders.length"></span>)
+                        All Stations (<span x-text="orders.length"></span>)
                     </button>
                     <button type="button" @click="activeStation = 'kitchen'"
                         class="px-4 py-2 rounded-xl transition-all"
                         :class="activeStation === 'kitchen' ? 'bg-[#FF6B00] text-white shadow-md shadow-orange-500/20' : 'bg-white text-gray-600 border border-gray-200/80 hover:bg-gray-50'">
-                        🍳 Dapur Utama
+                        🍳 Main Kitchen
                     </button>
                     <button type="button" @click="activeStation = 'bar'"
                         class="px-4 py-2 rounded-xl transition-all"
                         :class="activeStation === 'bar' ? 'bg-[#FF6B00] text-white shadow-md shadow-orange-500/20' : 'bg-white text-gray-600 border border-gray-200/80 hover:bg-gray-50'">
-                        ☕ Bar Minuman
+                        ☕ Beverage Bar
                     </button>
                     <button type="button" @click="activeStation = 'dessert'"
                         class="px-4 py-2 rounded-xl transition-all"
                         :class="activeStation === 'dessert' ? 'bg-[#FF6B00] text-white shadow-md shadow-orange-500/20' : 'bg-white text-gray-600 border border-gray-200/80 hover:bg-gray-50'">
-                        🍨 Dessert & Es
+                        🍨 Dessert & Ice Cream
                     </button>
                 </div>
 
@@ -326,11 +326,11 @@
                     </span>
                     <span class="flex items-center space-x-1.5 text-amber-600 font-bold">
                         <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
-                        <span><span x-text="warningMin"></span>-<span x-text="dangerMin"></span>m Peringatan</span>
+                        <span><span x-text="warningMin"></span>-<span x-text="dangerMin"></span>m Warning</span>
                     </span>
                     <span class="flex items-center space-x-1.5 text-rose-600 font-bold">
                         <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
-                        <span>&gt; <span x-text="dangerMin"></span>m Kritis</span>
+                        <span>&gt; <span x-text="dangerMin"></span>m Critical</span>
                     </span>
                 </div>
             </div>
@@ -369,7 +369,7 @@
                                     ">
                                     <span class="w-2 h-2 rounded-full"
                                         :class="order.status === 'ready' ? 'bg-emerald-500' : 'bg-[#FF6B00] animate-pulse'"></span>
-                                    <span x-text="order.status === 'ready' ? 'Siap Saji' : (order.status === 'processing' ? 'Sedang Dimasak' : 'Menunggu')"></span>
+                                    <span x-text="order.status === 'ready' ? 'Ready to Serve' : (order.status === 'processing' ? 'Cooking' : 'Pending')"></span>
                                 </div>
                                 
                                 <!-- Dynamic Stopwatch -->
@@ -386,7 +386,7 @@
                         <!-- Order General Notes Alert -->
                         <template x-if="order.notes">
                             <div class="px-4 py-2 bg-amber-50 border-b border-amber-100/60 text-amber-800 text-xs font-bold flex items-center space-x-2">
-                                <span>⚠️ Catatan Pesanan: <span x-text="order.notes"></span></span>
+                                <span>⚠️ Order Notes: <span x-text="order.notes"></span></span>
                             </div>
                         </template>
 
@@ -430,7 +430,7 @@
 
                                         <!-- Cancelled Message -->
                                         <template x-if="item.status === 'cancelled'">
-                                            <p class="text-[10px] text-rose-600 font-bold ml-5 mt-0.5" x-text="'❌ Dibatalkan: ' + (item.cancel_reason || 'Bahan habis')"></p>
+                                            <p class="text-[10px] text-rose-600 font-bold ml-5 mt-0.5" x-text="'❌ Cancelled: ' + (item.cancel_reason || 'Out of stock')"></p>
                                         </template>
                                     </div>
 
@@ -438,7 +438,7 @@
                                     <template x-if="item.status !== 'cancelled'">
                                         <button type="button" @click="openCancelItemModal(item)"
                                             class="opacity-0 group-hover:opacity-100 text-gray-300 hover:text-rose-500 p-1 text-[11px] transition-opacity"
-                                            title="Batalkan Item Ini">
+                                            title="Cancel This Item">
                                             ✕
                                         </button>
                                     </template>
@@ -459,10 +459,10 @@
                                 ">
                                 <span x-text="
                                     order.status === 'pending'
-                                        ? 'Mulai Masak (Start)'
+                                        ? 'Start Cooking'
                                         : (order.status === 'processing'
-                                            ? 'Tandai Siap Saji (Ready)'
-                                            : 'Selesai Saji (Done)')
+                                            ? 'Mark as Ready'
+                                            : 'Complete Order')
                                 "></span>
                             </button>
                         </div>
@@ -475,9 +475,9 @@
                     <div class="w-16 h-16 rounded-full bg-emerald-50 text-emerald-500 text-2xl flex items-center justify-center mx-auto">
                         ✨
                     </div>
-                    <h3 class="text-base font-extrabold text-gray-900">Semua Pesanan Dapur Selesai!</h3>
+                    <h3 class="text-base font-extrabold text-gray-900">All Kitchen Orders Completed!</h3>
                     <p class="text-xs text-gray-400 max-w-sm mx-auto">
-                        Belum ada pesanan aktif yang menunggu saat ini. Suara bel akan otomatis berbunyi saat ada pesanan baru masuk dari kasir.
+                        No active orders waiting right now. The chime will sound automatically when a new order arrives from the cashier.
                     </p>
                 </div>
             </div>
@@ -493,8 +493,8 @@
                 <div>
                     <div class="flex items-center justify-between pb-4 border-b border-gray-100">
                         <div>
-                            <h3 class="text-base font-extrabold text-gray-900">Kendali Menu Habis (Sold Out)</h3>
-                            <p class="text-xs text-gray-400">Pembaruan langsung disinkronkan ke kasir via Reverb</p>
+                            <h3 class="text-base font-extrabold text-gray-900">Sold Out Menu Control</h3>
+                            <p class="text-xs text-gray-400">Updates are synced immediately to the cashier via Reverb</p>
                         </div>
                         <button type="button" @click="showSoldOutModal = false" class="text-gray-400 hover:text-gray-700 text-lg">
                             ✕
@@ -503,7 +503,7 @@
 
                     <!-- Search Menu -->
                     <div class="py-4">
-                        <input type="text" x-model="searchTerm" placeholder="Cari menu untuk diubah ketersediaannya..."
+                        <input type="text" x-model="searchTerm" placeholder="Search menu to update availability..."
                             class="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-2xl text-xs focus:outline-none focus:ring-2 focus:ring-[#FF6B00]">
                     </div>
 
@@ -520,7 +520,7 @@
                                 <button type="button" @click="toggleMenuAvailability(menu)"
                                     class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all"
                                     :class="menu.is_available ? 'bg-emerald-50 text-emerald-700 hover:bg-rose-50 hover:text-rose-700' : 'bg-rose-100 text-rose-700 hover:bg-emerald-50 hover:text-emerald-700'"
-                                    x-text="menu.is_available ? 'Tersedia' : 'Sold Out'">
+                                    x-text="menu.is_available ? 'Available' : 'Sold Out'">
                                 </button>
                             </div>
                         </template>
@@ -530,7 +530,7 @@
                 <div class="pt-4 border-t border-gray-100">
                     <button type="button" @click="showSoldOutModal = false"
                         class="w-full py-3 rounded-2xl bg-gray-900 text-white font-bold text-xs">
-                        Tutup Panel Kendali
+                        Close Control Panel
                     </button>
                 </div>
             </div>
@@ -543,12 +543,12 @@
             class="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-xs flex items-center justify-center p-4" style="display: none;">
             <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4" @click.away="cancelModalOpen = false">
                 <div>
-                    <h3 class="text-base font-extrabold text-gray-900">Batalkan Item Pesanan</h3>
+                    <h3 class="text-base font-extrabold text-gray-900">Cancel Order Item</h3>
                     <p class="text-xs text-gray-400 mt-0.5" x-text="activeItemForCancel?.menu_name"></p>
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 mb-1">Alasan Pembatalan</label>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">Cancellation Reason</label>
                     <input type="text" x-model="cancelReasonText"
                         class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-2xl text-xs focus:ring-2 focus:ring-rose-500 text-gray-900">
                 </div>
@@ -556,11 +556,11 @@
                 <div class="flex items-center space-x-2 pt-2">
                     <button type="button" @click="cancelModalOpen = false"
                         class="flex-1 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-xs">
-                        Batal
+                        Cancel
                     </button>
                     <button type="button" @click="confirmCancelItem()"
                         class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-md shadow-rose-600/20">
-                        Konfirmasi Hapus
+                        Confirm Cancellation
                     </button>
                 </div>
             </div>

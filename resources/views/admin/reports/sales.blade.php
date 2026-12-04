@@ -1,4 +1,4 @@
-<x-layouts.app title="Laporan & Analitik Penjualan" subtitle="Ringkasan omzet, HPP, margin laba kotor, dan tren transaksi restoran">
+<x-layouts.app title="Sales Reports & Analytics" subtitle="Overview of revenue, COGS, gross profit margin, and restaurant transaction trends">
     <div class="space-y-6">
         <!-- ======================================================== -->
         <!-- TOP CONTROLS: Filter Rentang Tanggal & Tombol Export     -->
@@ -8,23 +8,23 @@
             <div class="flex flex-wrap items-center gap-2">
                 <a href="{{ route('admin.reports.sales', ['preset' => 'today']) }}"
                     class="px-4 py-2 rounded-2xl text-xs font-bold transition-all {{ $preset === 'today' ? 'bg-[#FF6B00] text-white shadow-md shadow-orange-500/25' : 'bg-gray-100 text-gray-600 hover:bg-gray-200' }}">
-                    Hari Ini
+                    Today
                 </a>
                 <a href="{{ route('admin.reports.sales', ['preset' => 'yesterday']) }}"
                     class="px-4 py-2 rounded-2xl text-xs font-bold transition-all {{ $preset === 'yesterday' ? 'bg-[#FF6B00] text-white shadow-md shadow-orange-500/25' : 'bg-gray-100 text-gray-600 hover:bg-gray-200' }}">
-                    Kemarin
+                    Yesterday
                 </a>
                 <a href="{{ route('admin.reports.sales', ['preset' => '7days']) }}"
                     class="px-4 py-2 rounded-2xl text-xs font-bold transition-all {{ $preset === '7days' ? 'bg-[#FF6B00] text-white shadow-md shadow-orange-500/25' : 'bg-gray-100 text-gray-600 hover:bg-gray-200' }}">
-                    7 Hari Terakhir
+                    Last 7 Days
                 </a>
                 <a href="{{ route('admin.reports.sales', ['preset' => '30days']) }}"
                     class="px-4 py-2 rounded-2xl text-xs font-bold transition-all {{ $preset === '30days' ? 'bg-[#FF6B00] text-white shadow-md shadow-orange-500/25' : 'bg-gray-100 text-gray-600 hover:bg-gray-200' }}">
-                    30 Hari Terakhir
+                    Last 30 Days
                 </a>
                 <a href="{{ route('admin.reports.sales', ['preset' => 'this_month']) }}"
                     class="px-4 py-2 rounded-2xl text-xs font-bold transition-all {{ $preset === 'this_month' ? 'bg-[#FF6B00] text-white shadow-md shadow-orange-500/25' : 'bg-gray-100 text-gray-600 hover:bg-gray-200' }}">
-                    Bulan Ini
+                    This Month
                 </a>
             </div>
 
@@ -39,7 +39,7 @@
                         class="px-3 py-1.5 bg-gray-50 border border-gray-200 rounded-xl text-xs font-bold text-gray-700 focus:outline-none focus:ring-1 focus:ring-[#FF6B00]">
                     <button type="submit"
                         class="px-3.5 py-1.5 bg-gray-900 hover:bg-gray-800 text-white rounded-xl text-xs font-bold shadow-xs transition-all">
-                        Terapkan
+                        Apply
                     </button>
                 </form>
 
@@ -49,20 +49,20 @@
                 <div class="flex items-center space-x-2">
                     <a href="{{ route('admin.reports.sales.excel', ['start_date' => $startDate->toDateString(), 'end_date' => $endDate->toDateString()]) }}"
                         class="px-3.5 py-2 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center space-x-1.5 shadow-sm transition-all"
-                        title="Ekspor data penjualan ke format Microsoft Excel">
+                        title="Export sales data to Microsoft Excel format">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
                         </svg>
-                        <span>Unduh Excel</span>
+                        <span>Download Excel</span>
                     </a>
 
                     <a href="{{ route('admin.reports.sales.pdf', ['start_date' => $startDate->toDateString(), 'end_date' => $endDate->toDateString()]) }}"
                         class="px-3.5 py-2 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center space-x-1.5 shadow-sm transition-all"
-                        title="Unduh laporan ringkasan dalam format PDF">
+                        title="Download summary report in PDF format">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
                         </svg>
-                        <span>Unduh PDF</span>
+                        <span>Download PDF</span>
                     </a>
                 </div>
             </div>
@@ -75,21 +75,21 @@
             <!-- 1. Penjualan Bersih (Net Sales) -->
             <div class="bg-gradient-to-br from-[#111215] to-[#1E2028] text-white rounded-3xl p-5 border border-gray-800 shadow-xl relative overflow-hidden">
                 <div class="flex items-center justify-between mb-2">
-                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-orange-400">Penjualan Bersih (Net)</span>
-                    <span class="text-xs bg-orange-500/20 text-[#FFA149] px-2 py-0.5 rounded-lg font-bold">Total Omzet</span>
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-orange-400">Net Sales</span>
+                    <span class="text-xs bg-orange-500/20 text-[#FFA149] px-2 py-0.5 rounded-lg font-bold">Total Revenue</span>
                 </div>
                 <p class="text-2xl font-black font-mono text-white tracking-tight">
                     Rp {{ number_format($netSales, 0, ',', '.') }}
                 </p>
                 <p class="text-[11px] text-gray-400 mt-1 font-medium">
-                    Periode: {{ $startDate->format('d M') }} - {{ $endDate->format('d M Y') }}
+                    Period: {{ $startDate->format('d M') }} - {{ $endDate->format('d M Y') }}
                 </p>
             </div>
 
             <!-- 2. Laba Kotor (Gross Profit) & Margin -->
             <div class="bg-white rounded-3xl p-5 border border-gray-100 shadow-soft">
                 <div class="flex items-center justify-between mb-2">
-                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-gray-400">Laba Kotor Resto</span>
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-gray-400">Gross Profit</span>
                     <span class="text-xs bg-emerald-50 text-emerald-600 px-2 py-0.5 rounded-lg font-bold">
                         {{ number_format($profitMargin, 1) }}% Margin
                     </span>
@@ -98,43 +98,43 @@
                     Rp {{ number_format($grossProfit, 0, ',', '.') }}
                 </p>
                 <p class="text-[11px] text-gray-400 mt-1">
-                    Omzet bersih dikurangi HPP (COGS)
+                    Net revenue minus COGS
                 </p>
             </div>
 
             <!-- 3. Total HPP (Cost of Goods Sold) -->
             <div class="bg-white rounded-3xl p-5 border border-gray-100 shadow-soft">
                 <div class="flex items-center justify-between mb-2">
-                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-gray-400">Bahan Baku (HPP)</span>
-                    <span class="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-lg font-bold">Resep & COGS</span>
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-gray-400">Ingredients (COGS)</span>
+                    <span class="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-lg font-bold">Recipes & COGS</span>
                 </div>
                 <p class="text-2xl font-black font-mono text-gray-900 tracking-tight">
                     Rp {{ number_format($totalCogs, 0, ',', '.') }}
                 </p>
                 <p class="text-[11px] text-gray-400 mt-1">
-                    Estimasi modal bahan baku menu
+                    Estimated menu ingredient cost
                 </p>
             </div>
 
             <!-- 4. Rata-Rata Nilai Transaksi (AOV) -->
             <div class="bg-white rounded-3xl p-5 border border-gray-100 shadow-soft">
                 <div class="flex items-center justify-between mb-2">
-                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-gray-400">Rata-rata Order (AOV)</span>
-                    <span class="text-xs bg-sky-50 text-sky-600 px-2 py-0.5 rounded-lg font-bold">{{ $totalOrders }} Order</span>
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-gray-400">Average Order (AOV)</span>
+                    <span class="text-xs bg-sky-50 text-sky-600 px-2 py-0.5 rounded-lg font-bold">{{ $totalOrders }} Orders</span>
                 </div>
                 <p class="text-2xl font-black font-mono text-sky-600 tracking-tight">
                     Rp {{ number_format($aov, 0, ',', '.') }}
                 </p>
                 <p class="text-[11px] text-gray-400 mt-1">
-                    Rata-rata pembelanjaan per tamu
+                    Average spend per customer
                 </p>
             </div>
 
             <!-- 5. Penjualan Kotor (Gross Sales) -->
             <div class="bg-white rounded-3xl p-5 border border-gray-100 shadow-soft">
                 <div class="flex items-center justify-between mb-1.5">
-                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-gray-400">Penjualan Kotor</span>
-                    <span class="text-xs text-gray-400">Subtotal Item</span>
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-gray-400">Gross Sales</span>
+                    <span class="text-xs text-gray-400">Item Subtotal</span>
                 </div>
                 <p class="text-xl font-black font-mono text-gray-900">
                     Rp {{ number_format($grossSales, 0, ',', '.') }}
@@ -144,7 +144,7 @@
             <!-- 6. Total Diskon Diberikan -->
             <div class="bg-white rounded-3xl p-5 border border-gray-100 shadow-soft">
                 <div class="flex items-center justify-between mb-1.5">
-                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-gray-400">Total Potongan Diskon</span>
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-gray-400">Total Discounts</span>
                     <span class="text-xs text-amber-500 font-bold">Promo / Voucher</span>
                 </div>
                 <p class="text-xl font-black font-mono text-amber-600">
@@ -155,7 +155,7 @@
             <!-- 7. Pajak Restoran (PB1 11%) -->
             <div class="bg-white rounded-3xl p-5 border border-gray-100 shadow-soft">
                 <div class="flex items-center justify-between mb-1.5">
-                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-gray-400">Pajak Restoran (PB1)</span>
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-gray-400">Restaurant Tax (PB1)</span>
                     <span class="text-xs text-purple-600 font-bold">11% PB1</span>
                 </div>
                 <p class="text-xl font-black font-mono text-purple-600">
@@ -167,7 +167,7 @@
             <div class="bg-white rounded-3xl p-5 border border-gray-100 shadow-soft">
                 <div class="flex items-center justify-between mb-1.5">
                     <span class="text-[11px] font-extrabold uppercase tracking-wider text-gray-400">Service Charge</span>
-                    <span class="text-xs text-indigo-600 font-bold">Layanan</span>
+                    <span class="text-xs text-indigo-600 font-bold">Service</span>
                 </div>
                 <p class="text-xl font-black font-mono text-indigo-600">
                     Rp {{ number_format($totalService, 0, ',', '.') }}
@@ -183,8 +183,8 @@
             <div class="lg:col-span-8 bg-white rounded-3xl p-6 border border-gray-100 shadow-soft">
                 <div class="flex items-center justify-between mb-4">
                     <div>
-                        <h3 class="font-extrabold text-gray-900 text-base">Tren Penjualan Harian</h3>
-                        <p class="text-xs text-gray-400 mt-0.5">Grafik pergerakan omzet bersih harian</p>
+                        <h3 class="font-extrabold text-gray-900 text-base">Daily Sales Trend</h3>
+                        <p class="text-xs text-gray-400 mt-0.5">Daily net revenue movement chart</p>
                     </div>
                     <span class="px-3 py-1 rounded-xl bg-orange-50 text-[#FF6B00] text-xs font-bold">
                         Rp {{ number_format($netSales, 0, ',', '.') }}
@@ -198,8 +198,8 @@
             <!-- Payment Methods Breakdown (Col-span 4) -->
             <div class="lg:col-span-4 bg-white rounded-3xl p-6 border border-gray-100 shadow-soft flex flex-col justify-between">
                 <div>
-                    <h3 class="font-extrabold text-gray-900 text-base mb-1">Metode Pembayaran</h3>
-                    <p class="text-xs text-gray-400 mb-4">Distribusi nominal transaksi per channel</p>
+                    <h3 class="font-extrabold text-gray-900 text-base mb-1">Payment Methods</h3>
+                    <p class="text-xs text-gray-400 mb-4">Transaction volume distribution per channel</p>
                     <div class="h-56 w-full relative flex items-center justify-center">
                         <canvas id="paymentChart"></canvas>
                     </div>
@@ -223,10 +223,10 @@
             <div class="lg:col-span-6 bg-white rounded-3xl p-6 border border-gray-100 shadow-soft">
                 <div class="flex items-center justify-between mb-4">
                     <div>
-                        <h3 class="font-extrabold text-gray-900 text-base">Top 8 Menu Terlaris</h3>
-                        <p class="text-xs text-gray-400 mt-0.5">Berdasarkan kuantitas porsi yang dipesan</p>
+                        <h3 class="font-extrabold text-gray-900 text-base">Top 8 Best-Selling Menus</h3>
+                        <p class="text-xs text-gray-400 mt-0.5">Based on quantity of portions ordered</p>
                     </div>
-                    <span class="text-xs font-bold text-gray-500">Porsi Terjual</span>
+                    <span class="text-xs font-bold text-gray-500">Portions Sold</span>
                 </div>
                 <div class="h-64 w-full relative">
                     <canvas id="topMenusChart"></canvas>
@@ -237,19 +237,19 @@
             <div class="lg:col-span-6 bg-white rounded-3xl p-6 border border-gray-100 shadow-soft">
                 <div class="flex items-center justify-between mb-4">
                     <div>
-                        <h3 class="font-extrabold text-gray-900 text-base">Penjualan per Kategori</h3>
-                        <p class="text-xs text-gray-400 mt-0.5">Kontribusi pendapatan per klasifikasi menu</p>
+                        <h3 class="font-extrabold text-gray-900 text-base">Sales by Category</h3>
+                        <p class="text-xs text-gray-400 mt-0.5">Revenue contribution by menu category</p>
                     </div>
-                    <span class="text-xs text-gray-400 font-bold">{{ $categoryBreakdown->count() }} Kategori</span>
+                    <span class="text-xs text-gray-400 font-bold">{{ $categoryBreakdown->count() }} Categories</span>
                 </div>
 
                 <div class="overflow-x-auto">
                     <table class="w-full text-left text-xs">
                         <thead>
                             <tr class="border-b border-gray-100 text-gray-400 uppercase tracking-wider">
-                                <th class="pb-3 font-extrabold">Kategori</th>
-                                <th class="pb-3 font-extrabold text-center">Porsi Terjual</th>
-                                <th class="pb-3 font-extrabold text-right">Total Nominal</th>
+                                <th class="pb-3 font-extrabold">Category</th>
+                                <th class="pb-3 font-extrabold text-center">Portions Sold</th>
+                                <th class="pb-3 font-extrabold text-right">Total Revenue</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-50 font-medium">
@@ -263,7 +263,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="3" class="py-6 text-center text-gray-400">Belum ada transaksi pada periode ini.</td>
+                                    <td colspan="3" class="py-6 text-center text-gray-400">No transactions in this period yet.</td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -278,10 +278,10 @@
         <div class="bg-white rounded-3xl p-6 border border-gray-100 shadow-soft">
             <div class="flex items-center justify-between mb-6">
                 <div>
-                    <h3 class="font-extrabold text-gray-900 text-base">Daftar Transaksi Periode Terpilih</h3>
-                    <p class="text-xs text-gray-400 mt-0.5">Menampilkan pesanan yang diproses pada rentang tanggal aktif</p>
+                    <h3 class="font-extrabold text-gray-900 text-base">Selected Period Transactions</h3>
+                    <p class="text-xs text-gray-400 mt-0.5">Showing orders processed within the active date range</p>
                 </div>
-                <span class="text-xs font-bold text-gray-500">Total: {{ $recentOrders->total() }} Pesanan</span>
+                <span class="text-xs font-bold text-gray-500">Total: {{ $recentOrders->total() }} Orders</span>
             </div>
 
             <div class="overflow-x-auto">
@@ -289,12 +289,12 @@
                     <thead>
                         <tr class="border-b border-gray-100 text-gray-400 uppercase tracking-wider">
                             <th class="pb-3 font-extrabold">Invoice</th>
-                            <th class="pb-3 font-extrabold">Waktu</th>
-                            <th class="pb-3 font-extrabold">Pelanggan</th>
-                            <th class="pb-3 font-extrabold">Meja / Tipe</th>
-                            <th class="pb-3 font-extrabold">Kasir</th>
-                            <th class="pb-3 font-extrabold">Metode Bayar</th>
-                            <th class="pb-3 font-extrabold text-right">Total Transaksi</th>
+                            <th class="pb-3 font-extrabold">Time</th>
+                            <th class="pb-3 font-extrabold">Customer</th>
+                            <th class="pb-3 font-extrabold">Table / Type</th>
+                            <th class="pb-3 font-extrabold">Cashier</th>
+                            <th class="pb-3 font-extrabold">Payment Method</th>
+                            <th class="pb-3 font-extrabold text-right">Order Total</th>
                             <th class="pb-3 font-extrabold text-center">Status</th>
                         </tr>
                     </thead>
@@ -307,7 +307,7 @@
                                 <td class="py-3.5 text-gray-600">
                                     @if ($order->order_type === 'dine_in')
                                         <span class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 font-bold text-[10px]">
-                                            Meja {{ $order->table ? $order->table->number : '-' }}
+                                            Table {{ $order->table ? $order->table->number : '-' }}
                                         </span>
                                     @else
                                         <span class="px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 font-bold text-[10px]">
@@ -331,7 +331,7 @@
                         @empty
                             <tr>
                                 <td colspan="8" class="py-8 text-center text-gray-400">
-                                    Tidak ada data transaksi yang ditemukan pada rentang tanggal ini.
+                                    No transaction data found for this date range.
                                 </td>
                             </tr>
                         @endforelse
@@ -362,9 +362,9 @@
                 new Chart(trendCtx, {
                     type: 'line',
                     data: {
-                        labels: trendLabels.length > 0 ? trendLabels : ['Belum Ada'],
+                        labels: trendLabels.length > 0 ? trendLabels : ['No Data'],
                         datasets: [{
-                            label: 'Omzet Harian (Rp)',
+                            label: 'Daily Revenue (Rp)',
                             data: trendValues.length > 0 ? trendValues : [0],
                             borderColor: '#FF6B00',
                             borderWidth: 3,
@@ -387,7 +387,7 @@
                                 callbacks: {
                                     label: function(context) {
                                         let val = context.raw || 0;
-                                        return ' Omzet: Rp ' + val.toLocaleString('id-ID');
+                                        return ' Revenue: Rp ' + val.toLocaleString('id-ID');
                                     }
                                 }
                             }
@@ -421,7 +421,7 @@
                 new Chart(paymentCtx, {
                     type: 'doughnut',
                     data: {
-                        labels: paymentLabels.length > 0 ? paymentLabels : ['Belum Ada'],
+                        labels: paymentLabels.length > 0 ? paymentLabels : ['No Data'],
                         datasets: [{
                             data: paymentValues.length > 0 ? paymentValues : [1],
                             backgroundColor: [
@@ -466,9 +466,9 @@
                 new Chart(topMenusCtx, {
                     type: 'bar',
                     data: {
-                        labels: menuLabels.length > 0 ? menuLabels : ['Belum Ada'],
+                        labels: menuLabels.length > 0 ? menuLabels : ['No Data'],
                         datasets: [{
-                            label: 'Porsi Terjual',
+                            label: 'Portions Sold',
                             data: menuValues.length > 0 ? menuValues : [0],
                             backgroundColor: '#FF6B00',
                             borderRadius: 8,

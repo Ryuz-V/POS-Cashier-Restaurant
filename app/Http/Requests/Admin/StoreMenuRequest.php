@@ -42,12 +42,12 @@ class StoreMenuRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'category_id.required' => 'Pilih kategori menu.',
-            'category_id.exists' => 'Kategori yang dipilih tidak valid.',
-            'name.required' => 'Nama menu wajib diisi.',
-            'price.required' => 'Harga jual wajib diisi.',
-            'price.numeric' => 'Harga jual harus berupa angka.',
-            'image.max' => 'Ukuran foto maksimal 2MB.',
+            'category_id.required' => 'Please select a menu category.',
+            'category_id.exists' => 'The selected category is invalid.',
+            'name.required' => 'Menu name is required.',
+            'price.required' => 'Selling price is required.',
+            'price.numeric' => 'Selling price must be a number.',
+            'image.max' => 'Image size must not exceed 2MB.',
         ];
     }
 }

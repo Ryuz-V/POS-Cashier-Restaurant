@@ -64,7 +64,7 @@ class KdsController extends Controller
         ActivityLog::create([
             'user_id' => auth()->id(),
             'action' => 'KDS_STATUS_UPDATE',
-            'description' => "Status pesanan #{$order->invoice_number} diubah dari {$previousStatus} menjadi {$newStatus} oleh Koki",
+            'description' => "Order #{$order->invoice_number} status changed from {$previousStatus} to {$newStatus} by Kitchen",
             'ip_address' => $request->ip(),
             'user_agent' => $request->userAgent(),
         ]);
@@ -78,7 +78,7 @@ class KdsController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => "Status pesanan #{$order->invoice_number} berhasil diubah menjadi {$newStatus}.",
+            'message' => "Order #{$order->invoice_number} status successfully updated to {$newStatus}.",
             'order' => $order->load(['items.modifiers', 'table']),
         ]);
     }
@@ -94,7 +94,7 @@ class KdsController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => "Item '{$item->menu_name}' ditandai {$item->status}.",
+            'message' => "Item '{$item->menu_name}' marked as {$item->status}.",
             'item' => $item,
         ]);
     }
@@ -112,7 +112,7 @@ class KdsController extends Controller
         ActivityLog::create([
             'user_id' => auth()->id(),
             'action' => 'KDS_CANCEL_ITEM',
-            'description' => "Koki membatalkan item {$item->menu_name} (Order #{$item->order->invoice_number}): {$request->reason}",
+            'description' => "Kitchen cancelled item {$item->menu_name} (Order #{$item->order->invoice_number}): {$request->reason}",
             'ip_address' => $request->ip(),
             'user_agent' => $request->userAgent(),
         ]);
@@ -125,7 +125,7 @@ class KdsController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => "Item '{$item->menu_name}' berhasil dibatalkan.",
+            'message' => "Item '{$item->menu_name}' has been cancelled.",
             'item' => $item,
         ]);
     }
@@ -138,7 +138,7 @@ class KdsController extends Controller
         ActivityLog::create([
             'user_id' => auth()->id(),
             'action' => 'KDS_TOGGLE_SOLDOUT',
-            'description' => "Koki mengubah ketersediaan menu {$menu->name} menjadi: " . ($menu->is_available ? 'TERSEDIA' : 'HABIS (SOLD OUT)'),
+            'description' => "Kitchen changed menu {$menu->name} availability to: " . ($menu->is_available ? 'AVAILABLE' : 'SOLD OUT'),
             'ip_address' => $request->ip(),
             'user_agent' => $request->userAgent(),
         ]);
@@ -152,7 +152,7 @@ class KdsController extends Controller
         return response()->json([
             'success' => true,
             'is_available' => $menu->is_available,
-            'message' => "Menu {$menu->name} berhasil ditandai " . ($menu->is_available ? 'TERSEDIA' : 'SOLD OUT') . ".",
+            'message' => "Menu {$menu->name} successfully marked as " . ($menu->is_available ? 'AVAILABLE' : 'SOLD OUT') . ".",
         ]);
     }
 }

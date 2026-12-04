@@ -30,10 +30,10 @@ class StoreDiscountRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => 'Nama promo/diskon wajib diisi.',
-            'type.required' => 'Tipe diskon wajib dipilih.',
-            'value.required' => 'Nilai diskon wajib diisi.',
-            'end_date.after_or_equal' => 'Tanggal berakhir harus sama atau setelah tanggal mulai.',
+            'name.required' => 'Discount/promo name is required.',
+            'type.required' => 'Discount type is required.',
+            'value.required' => 'Discount value is required.',
+            'end_date.after_or_equal' => 'End date must be on or after the start date.',
         ];
     }
 }

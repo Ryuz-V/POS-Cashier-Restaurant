@@ -72,25 +72,25 @@ class InventoryController extends Controller
                 'before_stock' => 0,
                 'after_stock' => $ingredient->current_stock,
                 'cost_per_unit' => $ingredient->cost_per_unit,
-                'notes' => 'Stok awal bahan baku baru',
+                'notes' => 'Initial stock for new ingredient',
             ]);
         }
 
         ActivityLog::log(
             'CREATE_INGREDIENT',
-            "Administrator menambahkan bahan baku baru: {$ingredient->name}"
+            "Administrator added a new ingredient: {$ingredient->name}"
         );
 
         if ($request->wantsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => "Bahan baku {$ingredient->name} berhasil ditambahkan!",
+                'message' => "Ingredient {$ingredient->name} added successfully!",
                 'data' => $ingredient,
             ], 201);
         }
 
         return redirect()->route('admin.inventory.index')
-            ->with('success', "Bahan baku {$ingredient->name} berhasil ditambahkan!");
+            ->with('success', "Ingredient {$ingredient->name} added successfully!");
     }
 
     public function updateIngredient(Request $request, Ingredient $ingredient)
@@ -106,19 +106,19 @@ class InventoryController extends Controller
 
         ActivityLog::log(
             'UPDATE_INGREDIENT',
-            "Administrator memperbarui data bahan baku: {$ingredient->name}"
+            "Administrator updated ingredient: {$ingredient->name}"
         );
 
         if ($request->wantsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => "Bahan baku {$ingredient->name} berhasil diperbarui!",
+                'message' => "Ingredient {$ingredient->name} updated successfully!",
                 'data' => $ingredient,
             ]);
         }
 
         return redirect()->route('admin.inventory.index')
-            ->with('success', "Bahan baku {$ingredient->name} berhasil diperbarui!");
+            ->with('success', "Ingredient {$ingredient->name} updated successfully!");
     }
 
     public function destroyIngredient(Request $request, Ingredient $ingredient)
@@ -127,10 +127,10 @@ class InventoryController extends Controller
             if ($request->wantsJson()) {
                 return response()->json([
                     'success' => false,
-                    'message' => "Bahan baku {$ingredient->name} tidak dapat dihapus karena terhubung dalam resep menu."
+                    'message' => "Ingredient {$ingredient->name} cannot be deleted because it is linked to menu recipes."
                 ], 422);
             }
-            return back()->with('error', "Bahan baku {$ingredient->name} tidak dapat dihapus karena terhubung dalam resep menu.");
+            return back()->with('error', "Ingredient {$ingredient->name} cannot be deleted because it is linked to menu recipes.");
         }
 
         $name = $ingredient->name;
@@ -138,18 +138,18 @@ class InventoryController extends Controller
 
         ActivityLog::log(
             'DELETE_INGREDIENT',
-            "Administrator menghapus bahan baku: {$name}"
+            "Administrator deleted ingredient: {$name}"
         );
 
         if ($request->wantsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => "Bahan baku {$name} berhasil dihapus."
+                'message' => "Ingredient {$name} deleted successfully."
             ]);
         }
 
         return redirect()->route('admin.inventory.index')
-            ->with('success', "Bahan baku {$name} berhasil dihapus.");
+            ->with('success', "Ingredient {$name} deleted successfully.");
     }
 
     public function adjustStock(StockAdjustmentRequest $request)
@@ -185,7 +185,7 @@ class InventoryController extends Controller
                 'before_stock' => $before,
                 'after_stock' => $after,
                 'cost_per_unit' => $validated['cost_per_unit'] ?? $ingredient->cost_per_unit,
-                'notes' => $validated['notes'] ?? 'Penyesuaian stok oleh Administrator',
+                'notes' => $validated['notes'] ?? 'Stock adjustment by Administrator',
             ]);
 
             // If low stock, broadcast event!
@@ -200,19 +200,19 @@ class InventoryController extends Controller
 
         ActivityLog::log(
             'STOCK_MOVEMENT',
-            "Pergerakan stok {$validated['type']} sebesar {$validated['quantity']} {$ingredient->unit} pada {$ingredient->name}"
+            "Stock movement ({$validated['type']}) of {$validated['quantity']} {$ingredient->unit} for {$ingredient->name}"
         );
 
         if ($request->wantsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => "Mutasi stok {$ingredient->name} berhasil dicatat!",
+                'message' => "Stock movement for {$ingredient->name} recorded successfully!",
                 'data' => $ingredient->fresh()
             ]);
         }
 
         return redirect()->route('admin.inventory.index')
-            ->with('success', "Mutasi stok {$ingredient->name} berhasil dicatat!");
+            ->with('success', "Stock movement for {$ingredient->name} recorded successfully!");
     }
 
     public function movements(Request $request)

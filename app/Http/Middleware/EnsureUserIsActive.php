@@ -17,7 +17,7 @@ class EnsureUserIsActive
             $request->session()->regenerateToken();
 
             return redirect()->route('login')->withErrors([
-                'email' => 'Akun Anda telah dinonaktifkan oleh Administrator. Silakan hubungi manajemen.',
+                'email' => 'Your account has been deactivated by an Administrator. Please contact management.',
             ]);
         }
 

@@ -26,12 +26,12 @@ class StoreUserRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => 'Nama pengguna wajib diisi.',
-            'email.required' => 'Email wajib diisi.',
-            'email.unique' => 'Email ini sudah terdaftar.',
-            'role.required' => 'Peran (Role) pengguna wajib dipilih.',
-            'password.required' => 'Password awal wajib diisi.',
-            'password.min' => 'Password minimal 6 karakter.',
+            'name.required' => 'User name is required.',
+            'email.required' => 'Email is required.',
+            'email.unique' => 'This email is already registered.',
+            'role.required' => 'User role is required.',
+            'password.required' => 'Initial password is required.',
+            'password.min' => 'Password must be at least 6 characters.',
         ];
     }
 }

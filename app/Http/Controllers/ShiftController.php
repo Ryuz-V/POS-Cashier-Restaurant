@@ -77,7 +77,7 @@ class ShiftController extends Controller
         if ($existing) {
             return response()->json([
                 'success' => false,
-                'message' => 'Anda masih memiliki shift aktif yang belum ditutup.',
+                'message' => 'You still have an active shift that has not been closed.',
             ], 422);
         }
 
@@ -91,14 +91,14 @@ class ShiftController extends Controller
         ActivityLog::create([
             'user_id' => $user->id,
             'action' => 'OPEN_SHIFT',
-            'description' => "Kasir {$user->name} membuka shift baru dengan modal awal Rp " . number_format($shift->starting_cash, 0, ',', '.'),
+            'description' => "Cashier {$user->name} opened a new shift with starting cash of Rp " . number_format($shift->starting_cash, 0, ',', '.'),
             'ip_address' => $request->ip(),
             'user_agent' => $request->userAgent(),
         ]);
 
         return response()->json([
             'success' => true,
-            'message' => 'Shift kasir berhasil dibuka!',
+            'message' => 'Cashier shift opened successfully!',
             'shift' => $shift,
         ]);
     }
@@ -120,7 +120,7 @@ class ShiftController extends Controller
         if (!$shift) {
             return response()->json([
                 'success' => false,
-                'message' => 'Tidak ada shift aktif yang perlu ditutup.',
+                'message' => 'No active shift found to close.',
             ], 422);
         }
 
@@ -145,14 +145,14 @@ class ShiftController extends Controller
         ActivityLog::create([
             'user_id' => $user->id,
             'action' => 'CLOSE_SHIFT',
-            'description' => "Kasir {$user->name} menutup shift. Diharapkan: Rp " . number_format($expectedCash, 0, ',', '.') . ", Aktual: Rp " . number_format($actualCash, 0, ',', '.') . ", Selisih: Rp " . number_format($difference, 0, ',', '.'),
+            'description' => "Cashier {$user->name} closed shift. Expected: Rp " . number_format($expectedCash, 0, ',', '.') . ", Actual: Rp " . number_format($actualCash, 0, ',', '.') . ", Variance: Rp " . number_format($difference, 0, ',', '.'),
             'ip_address' => $request->ip(),
             'user_agent' => $request->userAgent(),
         ]);
 
         return response()->json([
             'success' => true,
-            'message' => 'Shift kasir berhasil ditutup dan direkonsiliasi!',
+            'message' => 'Cashier shift closed and reconciled successfully!',
             'summary' => [
                 'starting_cash' => (float) $shift->starting_cash,
                 'cash_sales' => $cashSales,

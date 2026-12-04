@@ -2,7 +2,7 @@
 <html>
 <head>
     <meta charset="utf-8">
-    <title>Laporan Penjualan {{ $startDate }} - {{ $endDate }}</title>
+    <title>Sales Report {{ $startDate }} - {{ $endDate }}</title>
     <style>
         @page {
             margin: 20px 25px;
@@ -90,11 +90,11 @@
     <!-- Header -->
     <div class="header">
         <h1>{{ $settings['restaurant_name'] ?? 'AMARTA BOGA RESTO' }}</h1>
-        <p>{{ $settings['restaurant_address'] ?? 'Jl. Jenderal Sudirman Kav. 88, Senayan, Jakarta Selatan' }} • Telp: {{ $settings['restaurant_phone'] ?? '0812-3456-7890' }}</p>
+        <p>{{ $settings['restaurant_address'] ?? 'Jl. Jenderal Sudirman Kav. 88, Senayan, Jakarta Selatan' }} • Tel: {{ $settings['restaurant_phone'] ?? '0812-3456-7890' }}</p>
         <p style="font-weight: bold; color: #EA580C; font-size: 11px; margin-top: 4px;">
-            LAPORAN REKAPITULASI PENJUALAN KASIR
+            POS SALES SUMMARY REPORT
         </p>
-        <p>Periode Transaksi: {{ \Carbon\Carbon::parse($startDate)->format('d F Y') }} s/d {{ \Carbon\Carbon::parse($endDate)->format('d F Y') }}</p>
+        <p>Transaction Period: {{ \Carbon\Carbon::parse($startDate)->format('d F Y') }} to {{ \Carbon\Carbon::parse($endDate)->format('d F Y') }}</p>
     </div>
 
     <!-- Ringkasan Finansial -->
@@ -102,25 +102,25 @@
         <tr>
             <td width="25%" style="padding-right: 8px;">
                 <div class="summary-card">
-                    <div class="summary-title">Total Pendapatan Akhir</div>
+                    <div class="summary-title">Total Net Revenue</div>
                     <div class="summary-value" style="color: #EA580C;">Rp {{ number_format($totalRevenue, 0, ',', '.') }}</div>
                 </div>
             </td>
             <td width="25%" style="padding-right: 8px;">
                 <div class="summary-card">
-                    <div class="summary-title">Jumlah Transaksi</div>
-                    <div class="summary-value">{{ number_format($totalOrders, 0, ',', '.') }} Pesanan</div>
+                    <div class="summary-title">Total Transactions</div>
+                    <div class="summary-value">{{ number_format($totalOrders, 0, ',', '.') }} Orders</div>
                 </div>
             </td>
             <td width="25%" style="padding-right: 8px;">
                 <div class="summary-card">
-                    <div class="summary-title">Pajak PB1 Terkumpul</div>
+                    <div class="summary-title">PB1 Tax Collected</div>
                     <div class="summary-value">Rp {{ number_format($totalTax, 0, ',', '.') }}</div>
                 </div>
             </td>
             <td width="25%">
                 <div class="summary-card">
-                    <div class="summary-title">Total Potongan Diskon</div>
+                    <div class="summary-title">Total Discounts</div>
                     <div class="summary-value" style="color: #059669;">Rp {{ number_format($totalDiscount, 0, ',', '.') }}</div>
                 </div>
             </td>
@@ -131,16 +131,16 @@
     <table class="data-table">
         <thead>
             <tr>
-                <th width="12%">No. Invoice</th>
-                <th width="13%">Waktu</th>
-                <th width="15%">Nama Tamu</th>
-                <th width="10%">Tipe / Meja</th>
-                <th width="10%">Kasir</th>
+                <th width="12%">Invoice No.</th>
+                <th width="13%">Time</th>
+                <th width="15%">Customer Name</th>
+                <th width="10%">Type / Table</th>
+                <th width="10%">Cashier</th>
                 <th width="10%" class="text-right">Subtotal</th>
-                <th width="8%" class="text-right">Diskon</th>
-                <th width="8%" class="text-right">PB1</th>
-                <th width="12%" class="text-right">Total Akhir</th>
-                <th width="12%" class="text-center">Pembayaran</th>
+                <th width="8%" class="text-right">Discount</th>
+                <th width="8%" class="text-right">PB1 Tax</th>
+                <th width="12%" class="text-right">Grand Total</th>
+                <th width="12%" class="text-center">Payment</th>
             </tr>
         </thead>
         <tbody>
@@ -150,7 +150,7 @@
                     <td>{{ $order->created_at->format('d/m/Y H:i') }}</td>
                     <td>{{ $order->customer_name }}</td>
                     <td>{{ $order->table ? $order->table->name : strtoupper($order->order_type) }}</td>
-                    <td>{{ $order->user?->name ?? 'Kasir' }}</td>
+                    <td>{{ $order->user?->name ?? 'Cashier' }}</td>
                     <td class="text-right font-mono">Rp {{ number_format($order->subtotal, 0, ',', '.') }}</td>
                     <td class="text-right font-mono" style="color: #059669;">
                         {{ $order->discount_amount > 0 ? '-Rp ' . number_format($order->discount_amount, 0, ',', '.') : '-' }}
@@ -166,7 +166,7 @@
             @empty
                 <tr>
                     <td colspan="10" class="text-center" style="padding: 15px; color: #9CA3AF;">
-                        Tidak ada transaksi ditemukan pada rentang periode ini.
+                        No transactions found for this period.
                     </td>
                 </tr>
             @endforelse
@@ -174,7 +174,7 @@
         @if ($orders->count() > 0)
             <tfoot>
                 <tr style="background-color: #FEF3C7; font-weight: bold;">
-                    <td colspan="5" class="text-right" style="padding: 6px 8px;">TOTAL KESELURUHAN:</td>
+                    <td colspan="5" class="text-right" style="padding: 6px 8px;">GRAND TOTAL:</td>
                     <td class="text-right font-mono">Rp {{ number_format($orders->sum('subtotal'), 0, ',', '.') }}</td>
                     <td class="text-right font-mono">-Rp {{ number_format($orders->sum('discount_amount'), 0, ',', '.') }}</td>
                     <td class="text-right font-mono">Rp {{ number_format($orders->sum('tax_amount'), 0, ',', '.') }}</td>
@@ -188,7 +188,7 @@
     </table>
 
     <div class="footer">
-        Dicetak pada: {{ now()->format('d/m/Y H:i:s') }} | Amarta Boga Smart POS System v1.0
+        Printed on: {{ now()->format('d/m/Y H:i:s') }} | Amarta Boga Smart POS System v1.0
     </div>
 </body>
 </html>

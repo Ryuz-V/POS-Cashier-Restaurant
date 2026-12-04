@@ -45,13 +45,13 @@ class CheckoutOrderRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'customer_name.required' => 'Nama pelanggan/tamu wajib diisi.',
-            'order_type.required' => 'Tipe pesanan (Dine In / Takeaway) wajib dipilih.',
-            'table_id.required_if' => 'Nomor meja wajib dipilih untuk pesanan Dine-In.',
-            'items.required' => 'Keranjang pesanan tidak boleh kosong.',
-            'items.min' => 'Pilih minimal satu menu untuk memproses pesanan.',
-            'payment_method.required' => 'Metode pembayaran wajib dipilih.',
-            'cash_tendered.min' => 'Nominal uang tunai tidak boleh kurang dari 0.',
+            'customer_name.required' => 'Customer/guest name is required.',
+            'order_type.required' => 'Order type (Dine In / Takeaway) is required.',
+            'table_id.required_if' => 'Table number is required for Dine-In orders.',
+            'items.required' => 'Order cart cannot be empty.',
+            'items.min' => 'Select at least one menu item to process the order.',
+            'payment_method.required' => 'Payment method is required.',
+            'cash_tendered.min' => 'Cash tendered cannot be less than 0.',
         ];
     }
 }

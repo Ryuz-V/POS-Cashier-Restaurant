@@ -194,7 +194,7 @@ class ReportController extends Controller
         $startDate = $request->get('start_date', Carbon::today()->subDays(6)->toDateString());
         $endDate = $request->get('end_date', Carbon::today()->toDateString());
 
-        $fileName = 'laporan-penjualan-' . Carbon::parse($startDate)->format('Ymd') . '-' . Carbon::parse($endDate)->format('Ymd') . '.xlsx';
+        $fileName = 'sales-report-' . Carbon::parse($startDate)->format('Ymd') . '-' . Carbon::parse($endDate)->format('Ymd') . '.xlsx';
 
         return Excel::download(new SalesReportExport($startDate, $endDate), $fileName);
     }
@@ -231,7 +231,7 @@ class ReportController extends Controller
             'settings'
         ))->setPaper('a4', 'landscape');
 
-        return $pdf->download("laporan-penjualan-{$startDate}-{$endDate}.pdf");
+        return $pdf->download("sales-report-{$startDate}-{$endDate}.pdf");
     }
 
     public function shifts(Request $request): View

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Struk {{ $order->invoice_number }} - Amarta Boga</title>
+    <title>Receipt {{ $order->invoice_number }} - Amarta Boga</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
@@ -54,18 +54,18 @@
     <div class="no-print max-w-md mx-auto mb-6 px-4 flex items-center justify-between">
         <a href="{{ route('pos.index') }}"
             class="px-4 py-2 rounded-xl bg-white border border-gray-200 text-gray-700 text-xs font-bold hover:bg-gray-50 flex items-center space-x-1.5 shadow-sm">
-            <span>← Kembali ke POS</span>
+            <span>← Back to POS</span>
         </a>
 
         <div class="flex items-center space-x-2">
             <a href="{{ route('pos.receipt.pdf', $order) }}"
                 class="px-4 py-2 rounded-xl bg-white border border-gray-200 text-gray-700 text-xs font-bold hover:bg-gray-50 flex items-center space-x-1.5 shadow-sm">
-                <span>📥 Unduh PDF</span>
+                <span>📥 Download PDF</span>
             </a>
 
             <button type="button" onclick="window.print()"
                 class="px-5 py-2 rounded-xl bg-[#FF6B00] hover:bg-orange-600 text-white text-xs font-bold flex items-center space-x-1.5 shadow-md shadow-orange-500/25">
-                <span>🖨️ Cetak Struk (Print)</span>
+                <span>🖨️ Print Receipt</span>
             </button>
         </div>
     </div>
@@ -84,7 +84,7 @@
                 {{ $settings['restaurant_address'] ?? 'Jl. Jenderal Sudirman Kav. 88, Senayan, Jakarta Selatan' }}
             </p>
             <p class="text-[10px] text-gray-700">
-                Telp: {{ $settings['restaurant_phone'] ?? '0812-3456-7890' }}
+                Tel: {{ $settings['restaurant_phone'] ?? '0812-3456-7890' }}
             </p>
         </div>
 
@@ -95,13 +95,13 @@
                 <span>{{ $order->created_at->format('d/m/y H:i') }}</span>
             </div>
             <div class="flex justify-between">
-                <span>Kasir: {{ $order->user?->name ?? 'Kasir Utama' }}</span>
+                <span>Cashier: {{ $order->user?->name ?? 'Main Cashier' }}</span>
                 <span class="font-bold uppercase">
                     {{ $order->order_type === 'dine_in' ? 'DINE IN' : 'TAKEAWAY' }}
                 </span>
             </div>
             <div class="flex justify-between">
-                <span>Tamu : {{ $order->customer_name }}</span>
+                <span>Guest : {{ $order->customer_name }}</span>
                 @if ($order->table)
                     <span class="font-bold">{{ $order->table->name }}</span>
                 @endif
@@ -144,38 +144,38 @@
 
             @if ($order->discount_amount > 0)
                 <div class="flex justify-between">
-                    <span>Diskon ({{ $order->discount?->code ?? 'Promo' }})</span>
+                    <span>Discount ({{ $order->discount?->code ?? 'Promo' }})</span>
                     <span>-Rp {{ number_format($order->discount_amount, 0, ',', '.') }}</span>
                 </div>
             @endif
 
             @if ($order->tax_amount > 0)
                 <div class="flex justify-between">
-                    <span>PB1 ({{ (float)$order->tax_rate }}%)</span>
+                    <span>Tax ({{ (float)$order->tax_rate }}%)</span>
                     <span>Rp {{ number_format($order->tax_amount, 0, ',', '.') }}</span>
                 </div>
             @endif
 
             @if ($order->service_charge > 0)
                 <div class="flex justify-between">
-                    <span>Servis ({{ (float)$order->service_charge_rate }}%)</span>
+                    <span>Service ({{ (float)$order->service_charge_rate }}%)</span>
                     <span>Rp {{ number_format($order->service_charge, 0, ',', '.') }}</span>
                 </div>
             @endif
 
             <div class="flex justify-between font-bold text-xs pt-1.5 border-t border-dotted border-gray-300">
-                <span>TOTAL AKHIR</span>
+                <span>GRAND TOTAL</span>
                 <span class="text-sm">Rp {{ number_format($order->total_amount, 0, ',', '.') }}</span>
             </div>
 
             <div class="flex justify-between pt-1">
-                <span class="uppercase">Metode: {{ $order->payments->pluck('payment_method')->implode(' + ') ?: 'Tunai' }}</span>
+                <span class="uppercase">Method: {{ $order->payments->pluck('payment_method')->implode(' + ') ?: 'Cash' }}</span>
                 <span>Rp {{ number_format($order->paid_amount, 0, ',', '.') }}</span>
             </div>
 
             @if ($order->change_amount > 0)
                 <div class="flex justify-between font-bold">
-                    <span>Kembalian</span>
+                    <span>Change</span>
                     <span>Rp {{ number_format($order->change_amount, 0, ',', '.') }}</span>
                 </div>
             @endif
@@ -184,10 +184,10 @@
         <!-- 5. Footer Struk -->
         <div class="pt-3 text-center space-y-1 text-[10px] text-gray-600">
             <p class="font-bold uppercase tracking-wider">
-                Terima Kasih Atas Kunjungan Anda!
+                Thank You For Your Visit!
             </p>
             <p>
-                Kritik & Saran WA: {{ $settings['restaurant_phone'] ?? '0812-3456-7890' }}
+                Feedback WA: {{ $settings['restaurant_phone'] ?? '0812-3456-7890' }}
             </p>
             <p class="text-[9px] text-gray-400 pt-1">
                 WiFi: AmartaBoga-Guest | Pass: selamatmenikmati

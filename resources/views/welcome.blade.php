@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Amarta Boga POS - Sistem Kasir Restoran Modern</title>
+    <title>Amarta Boga POS - Modern Restaurant POS System</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -22,13 +22,13 @@
                 </div>
                 <div>
                     <h1 class="text-xl font-black text-gray-900 tracking-tight leading-none">Amarta Boga</h1>
-                    <p class="text-xs text-gray-400 font-medium">Smart POS Resto & Bar Modern</p>
+                    <p class="text-xs text-gray-400 font-medium">Modern Restaurant & Bar Smart POS</p>
                 </div>
             </div>
             <div class="flex items-center space-x-3">
                 <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-600 border border-emerald-200/60">
                     <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse mr-2"></span>
-                    Sistem Siap Digunakan (Production Ready)
+                    System Ready (Production Ready)
                 </span>
             </div>
         </div>
@@ -41,20 +41,20 @@
             <div class="absolute -right-10 -bottom-10 w-72 h-72 bg-brand-500/10 rounded-full blur-3xl pointer-events-none"></div>
             <div class="relative z-10 max-w-2xl">
                 <span class="px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-brand-500/20 text-brand-400 border border-brand-500/30">
-                    Point of Sale Web Restoran
+                    Web Restaurant Point of Sale
                 </span>
                 <h2 class="text-3xl sm:text-4xl font-extrabold text-white mt-4 tracking-tight leading-tight">
-                    Fondasi Sistem Kasir & KDS Real-Time Siap Digunakan
+                    Real-Time POS & KDS System Foundation Ready
                 </h2>
                 <p class="text-gray-300 text-sm sm:text-base mt-3 leading-relaxed">
-                    Arsitektur backend Laravel 11, WebSockets Reverb, skema database MySQL 8 lengkap, 3 role pengguna, dan katalog 30+ menu fusion siap dihubungkan ke UI Kasir, KDS Koki, dan Admin.
+                    Laravel 11 backend architecture, Reverb WebSockets, complete MySQL 8 database schema, 3 user roles, and a catalog of 30+ fusion menu items ready to connect to the Cashier UI, Chef KDS, and Admin.
                 </p>
             </div>
         </div>
 
         <!-- 3 Role Credentials Box -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
-            <!-- Staff / Kasir Card -->
+            <!-- Staff / Cashier Card -->
             <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-soft hover:shadow-soft-lg transition-all duration-300">
                 <div class="flex items-center justify-between mb-4">
                     <div class="w-12 h-12 rounded-2xl bg-brand-50 text-brand-500 flex items-center justify-center font-bold text-lg">
@@ -62,15 +62,15 @@
                     </div>
                     <span class="text-xs px-2.5 py-1 rounded-lg bg-brand-50 text-brand-600 font-bold border border-brand-100">Role: STAFF</span>
                 </div>
-                <h3 class="font-bold text-gray-900 text-lg">Kasir / Front-End POS</h3>
-                <p class="text-xs text-gray-500 mt-1 mb-4">Katalog menu, cart kalkulasi otomatis, multi payment, dan cetak thermal.</p>
+                <h3 class="font-bold text-gray-900 text-lg">Cashier / Front-End POS</h3>
+                <p class="text-xs text-gray-500 mt-1 mb-4">Menu catalog, automated cart calculation, multi-payment, and thermal printing.</p>
                 <div class="bg-gray-50 rounded-xl p-3 text-xs font-mono text-gray-600 space-y-1">
                     <p><span class="text-gray-400">Email:</span> kasir@amartaboga.com</p>
                     <p><span class="text-gray-400">Password:</span> password</p>
                 </div>
             </div>
 
-            <!-- Koki / KDS Card -->
+            <!-- Chef / KDS Card -->
             <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-soft hover:shadow-soft-lg transition-all duration-300">
                 <div class="flex items-center justify-between mb-4">
                     <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-500 flex items-center justify-center font-bold text-lg">
@@ -78,8 +78,8 @@
                     </div>
                     <span class="text-xs px-2.5 py-1 rounded-lg bg-amber-50 text-amber-600 font-bold border border-amber-100">Role: KOKI</span>
                 </div>
-                <h3 class="font-bold text-gray-900 text-lg">Koki / Dapur (KDS)</h3>
-                <p class="text-xs text-gray-500 mt-1 mb-4">Layar antrean real-time, indikator waktu tunggu, bunyi bel, dan toggle sold out.</p>
+                <h3 class="font-bold text-gray-900 text-lg">Chef / Kitchen (KDS)</h3>
+                <p class="text-xs text-gray-500 mt-1 mb-4">Real-time order queue display, wait-time indicators, bell alerts, and sold-out toggles.</p>
                 <div class="bg-gray-50 rounded-xl p-3 text-xs font-mono text-gray-600 space-y-1">
                     <p><span class="text-gray-400">Email:</span> koki@amartaboga.com</p>
                     <p><span class="text-gray-400">Password:</span> password</p>
@@ -94,8 +94,8 @@
                     </div>
                     <span class="text-xs px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-600 font-bold border border-indigo-100">Role: ADMIN</span>
                 </div>
-                <h3 class="font-bold text-gray-900 text-lg">Manajemen & Laporan</h3>
-                <p class="text-xs text-gray-500 mt-1 mb-4">CRUD menu & resep, inventaris HPP otomatis, analitik omzet, dan ekspor laporan.</p>
+                <h3 class="font-bold text-gray-900 text-lg">Management & Reports</h3>
+                <p class="text-xs text-gray-500 mt-1 mb-4">Menu & recipe CRUD, automated COGS inventory, revenue analytics, and report exports.</p>
                 <div class="bg-gray-50 rounded-xl p-3 text-xs font-mono text-gray-600 space-y-1">
                     <p><span class="text-gray-400">Email:</span> admin@amartaboga.com</p>
                     <p><span class="text-gray-400">Password:</span> password</p>
@@ -106,36 +106,36 @@
         <!-- Database Metrics & Stack Summary -->
         <div class="bg-white rounded-3xl p-8 border border-gray-100 shadow-soft mb-10">
             <h3 class="font-black text-gray-900 text-xl mb-6 flex items-center space-x-2">
-                <span>⚡ Status Inisialisasi & Verifikasi Skema Database</span>
+                <span>⚡ Database Schema Initialization & Verification Status</span>
             </h3>
             <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-4">
                 <div class="bg-gray-50 rounded-2xl p-4 text-center border border-gray-100">
                     <p class="text-2xl font-black text-brand-500">{{ \App\Models\Category::count() }}</p>
-                    <p class="text-xs text-gray-500 font-medium mt-1">Kategori</p>
+                    <p class="text-xs text-gray-500 font-medium mt-1">Categories</p>
                 </div>
                 <div class="bg-gray-50 rounded-2xl p-4 text-center border border-gray-100">
                     <p class="text-2xl font-black text-brand-500">{{ \App\Models\Menu::count() }}</p>
-                    <p class="text-xs text-gray-500 font-medium mt-1">Menu Makanan/Minuman</p>
+                    <p class="text-xs text-gray-500 font-medium mt-1">Food & Beverage Menus</p>
                 </div>
                 <div class="bg-gray-50 rounded-2xl p-4 text-center border border-gray-100">
                     <p class="text-2xl font-black text-brand-500">{{ \App\Models\Ingredient::count() }}</p>
-                    <p class="text-xs text-gray-500 font-medium mt-1">Bahan Baku (Resep)</p>
+                    <p class="text-xs text-gray-500 font-medium mt-1">Ingredients (Recipes)</p>
                 </div>
                 <div class="bg-gray-50 rounded-2xl p-4 text-center border border-gray-100">
                     <p class="text-2xl font-black text-brand-500">{{ \App\Models\Table::count() }}</p>
-                    <p class="text-xs text-gray-500 font-medium mt-1">Meja Resto</p>
+                    <p class="text-xs text-gray-500 font-medium mt-1">Restaurant Tables</p>
                 </div>
                 <div class="bg-gray-50 rounded-2xl p-4 text-center border border-gray-100">
                     <p class="text-2xl font-black text-brand-500">{{ \App\Models\Supplier::count() }}</p>
-                    <p class="text-xs text-gray-500 font-medium mt-1">Supplier</p>
+                    <p class="text-xs text-gray-500 font-medium mt-1">Suppliers</p>
                 </div>
                 <div class="bg-gray-50 rounded-2xl p-4 text-center border border-gray-100">
                     <p class="text-2xl font-black text-brand-500">{{ \App\Models\Order::count() }}</p>
-                    <p class="text-xs text-gray-500 font-medium mt-1">Sample Order</p>
+                    <p class="text-xs text-gray-500 font-medium mt-1">Sample Orders</p>
                 </div>
                 <div class="bg-gray-50 rounded-2xl p-4 text-center border border-gray-100">
                     <p class="text-2xl font-black text-brand-500">{{ \App\Models\Discount::count() }}</p>
-                    <p class="text-xs text-gray-500 font-medium mt-1">Promo & Voucher</p>
+                    <p class="text-xs text-gray-500 font-medium mt-1">Promos & Vouchers</p>
                 </div>
             </div>
         </div>
@@ -143,7 +143,7 @@
 
     <!-- Footer -->
     <footer class="bg-white border-t border-gray-100 py-6 text-center text-xs text-gray-400">
-        <p>&copy; 2026 Amarta Boga POS. Dikembangkan dengan Laravel 11, Tailwind CSS, & Reverb WebSockets.</p>
+        <p>&copy; 2026 Amarta Boga POS. Built with Laravel 11, Tailwind CSS, & Reverb WebSockets.</p>
     </footer>
 </body>
 </html>

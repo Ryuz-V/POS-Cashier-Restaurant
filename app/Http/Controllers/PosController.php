@@ -87,7 +87,7 @@ class PosController extends Controller
                 $menu = Menu::with(['variants', 'addons', 'recipes.ingredient'])->findOrFail($cartItem['menu_id']);
 
                 if (!$menu->is_active || !$menu->is_available) {
-                    throw new \Exception("Menu '{$menu->name}' saat ini tidak tersedia / sold out.");
+                    throw new \Exception("Menu '{$menu->name}' is currently unavailable / sold out.");
                 }
 
                 $qty = (int) $cartItem['quantity'];
@@ -150,16 +150,16 @@ class PosController extends Controller
                 if ($discount) {
                     // Validasi minimal transaksi
                     if ($discount->min_spend && $subtotal < (float) $discount->min_spend) {
-                        throw new \Exception("Kode diskon {$discount->code} membutuhkan minimal belanja Rp " . number_format($discount->min_spend, 0, ',', '.'));
+                        throw new \Exception("Discount code {$discount->code} requires a minimum spend of Rp " . number_format($discount->min_spend, 0, ',', '.'));
                     }
 
                     // Validasi masa aktif
                     $now = now();
                     if ($discount->start_date && $now->lt($discount->start_date)) {
-                        throw new \Exception("Kode diskon {$discount->code} belum berlaku.");
+                        throw new \Exception("Discount code {$discount->code} is not active yet.");
                     }
                     if ($discount->end_date && $now->gt($discount->end_date)) {
-                        throw new \Exception("Kode diskon {$discount->code} sudah kedaluwarsa.");
+                        throw new \Exception("Discount code {$discount->code} has expired.");
                     }
 
                     $discountId = $discount->id;
@@ -199,7 +199,7 @@ class PosController extends Controller
             if ($paymentMethod === 'cash') {
                 $cashTendered = (float) ($request->cash_tendered ?? 0);
                 if ($cashTendered < $grandTotal) {
-                    throw new \Exception("Uang tunai kurang. Total tagihan Rp " . number_format($grandTotal, 0, ',', '.') . ", diberikan Rp " . number_format($cashTendered, 0, ',', '.'));
+                    throw new \Exception("Insufficient cash tendered. Total bill is Rp " . number_format($grandTotal, 0, ',', '.') . ", received Rp " . number_format($cashTendered, 0, ',', '.'));
                 }
                 $paidAmount = $cashTendered;
                 $changeAmount = $cashTendered - $grandTotal;
@@ -212,7 +212,7 @@ class PosController extends Controller
                 ];
             } elseif ($paymentMethod === 'split') {
                 if (empty($request->split_payments) || !is_array($request->split_payments)) {
-                    throw new \Exception("Data split bill pembayaran belum lengkap.");
+                    throw new \Exception("Split payment details are incomplete.");
                 }
 
                 $splitTotal = 0;
@@ -229,7 +229,7 @@ class PosController extends Controller
                 }
 
                 if ($splitTotal < $grandTotal) {
-                    throw new \Exception("Total split pembayaran Rp " . number_format($splitTotal, 0, ',', '.') . " belum mencukupi total tagihan Rp " . number_format($grandTotal, 0, ',', '.'));
+                    throw new \Exception("Total split payment of Rp " . number_format($splitTotal, 0, ',', '.') . " does not cover the total bill of Rp " . number_format($grandTotal, 0, ',', '.'));
                 }
 
                 $paidAmount = $splitTotal;
@@ -327,7 +327,7 @@ class PosController extends Controller
                             'quantity' => $deductQty,
                             'previous_stock' => $prevStock,
                             'current_stock' => $newStock,
-                            'notes' => "Penjualan menu {$itemData['menu_name']} (#{$order->invoice_number})",
+                            'notes' => "Sale of menu {$itemData['menu_name']} (#{$order->invoice_number})",
                         ]);
 
                         // Alert jika stok menipis
@@ -357,7 +357,7 @@ class PosController extends Controller
             ActivityLog::create([
                 'user_id' => $user->id,
                 'action' => 'CHECKOUT_ORDER',
-                'description' => "Memproses pesanan #{$order->invoice_number} tamu {$order->customer_name} (Rp " . number_format($order->total_amount, 0, ',', '.') . ") metode: {$paymentMethod}",
+                'description' => "Processed order #{$order->invoice_number} for guest {$order->customer_name} (Rp " . number_format($order->total_amount, 0, ',', '.') . ") via {$paymentMethod}",
                 'ip_address' => $request->ip(),
                 'user_agent' => $request->userAgent(),
             ]);
@@ -373,7 +373,7 @@ class PosController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => "Pesanan #{$order->invoice_number} berhasil diproses!",
+                'message' => "Order #{$order->invoice_number} processed successfully!",
                 'order' => [
                     'id' => $order->id,
                     'invoice_number' => $order->invoice_number,
@@ -390,7 +390,7 @@ class PosController extends Controller
             DB::rollBack();
             return response()->json([
                 'success' => false,
-                'message' => 'Gagal memproses transaksi: ' . $e->getMessage(),
+                'message' => 'Failed to process transaction: ' . $e->getMessage(),
             ], 422);
         }
     }
@@ -417,7 +417,7 @@ class PosController extends Controller
         $pdf = Pdf::loadView('pos.receipt-pdf', compact('order', 'settings', 'paperWidth'))
             ->setPaper([0, 0, $widthPt, $heightPt], 'portrait');
 
-        return $pdf->download("struk-{$order->invoice_number}.pdf");
+        return $pdf->download("receipt-{$order->invoice_number}.pdf");
     }
 
     public function orders(Request $request)
@@ -495,7 +495,7 @@ class PosController extends Controller
             ActivityLog::create([
                 'user_id' => $user->id,
                 'action' => 'HOLD_ORDER',
-                'description' => "Kasir menahan pesanan #{$order->invoice_number} tamu {$order->customer_name}",
+                'description' => "Cashier placed order #{$order->invoice_number} on hold for guest {$order->customer_name}",
                 'ip_address' => $request->ip(),
                 'user_agent' => $request->userAgent(),
             ]);
@@ -504,14 +504,14 @@ class PosController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => "Pesanan #{$order->invoice_number} berhasil ditahan (parkir).",
+                'message' => "Order #{$order->invoice_number} has been placed on hold.",
                 'order' => $order->load('items'),
             ]);
         } catch (\Throwable $e) {
             DB::rollBack();
             return response()->json([
                 'success' => false,
-                'message' => 'Gagal menahan pesanan: ' . $e->getMessage(),
+                'message' => 'Failed to hold order: ' . $e->getMessage(),
             ], 422);
         }
     }
@@ -540,7 +540,7 @@ class PosController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Pesanan berhasil dipanggil kembali ke keranjang.',
+            'message' => 'Order successfully recalled to cart.',
             'order' => $orderData,
         ]);
     }
@@ -563,14 +563,14 @@ class PosController extends Controller
         ActivityLog::create([
             'user_id' => Auth::id(),
             'action' => 'VOID_ORDER',
-            'description' => "Kasir membatalkan/void pesanan #{$order->invoice_number}: {$request->cancel_reason}",
+            'description' => "Cashier voided order #{$order->invoice_number}: {$request->cancel_reason}",
             'ip_address' => $request->ip(),
             'user_agent' => $request->userAgent(),
         ]);
 
         return response()->json([
             'success' => true,
-            'message' => "Pesanan #{$order->invoice_number} berhasil dibatalkan (void).",
+            'message' => "Order #{$order->invoice_number} has been voided.",
         ]);
     }
 }

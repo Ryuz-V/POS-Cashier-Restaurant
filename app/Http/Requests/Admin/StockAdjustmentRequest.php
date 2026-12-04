@@ -26,10 +26,10 @@ class StockAdjustmentRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'ingredient_id.required' => 'Bahan baku wajib dipilih.',
-            'type.required' => 'Jenis pergerakan stok wajib dipilih.',
-            'quantity.required' => 'Jumlah stok wajib diisi.',
-            'quantity.min' => 'Jumlah stok harus lebih besar dari 0.',
+            'ingredient_id.required' => 'Ingredient is required.',
+            'type.required' => 'Stock movement type is required.',
+            'quantity.required' => 'Stock quantity is required.',
+            'quantity.min' => 'Stock quantity must be greater than 0.',
         ];
     }
 }

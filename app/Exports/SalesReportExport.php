@@ -42,23 +42,23 @@ class SalesReportExport implements FromCollection, WithHeadings, WithMapping, Sh
     public function headings(): array
     {
         return [
-            ['LAPORAN PENJUALAN AMARTA BOGA RESTO'],
-            ['Periode: ' . Carbon::parse($this->startDate)->format('d/m/Y') . ' s/d ' . Carbon::parse($this->endDate)->format('d/m/Y')],
+            ['AMARTA BOGA RESTO SALES REPORT'],
+            ['Period: ' . Carbon::parse($this->startDate)->format('d/m/Y') . ' to ' . Carbon::parse($this->endDate)->format('d/m/Y')],
             [''],
             [
-                'No. Invoice',
-                'Tanggal & Waktu',
-                'Nama Tamu',
-                'Meja / Tipe',
-                'Kasir',
-                'Jumlah Item',
+                'Invoice No.',
+                'Date & Time',
+                'Guest Name',
+                'Table / Type',
+                'Cashier',
+                'Item Count',
                 'Subtotal (Rp)',
-                'Diskon (Rp)',
-                'PB1 Pajak (Rp)',
+                'Discount (Rp)',
+                'Tax (Rp)',
                 'Service Charge (Rp)',
-                'Total Akhir (Rp)',
-                'Metode Pembayaran',
-                'Status Transaksi',
+                'Grand Total (Rp)',
+                'Payment Method',
+                'Transaction Status',
             ]
         ];
     }
@@ -70,14 +70,14 @@ class SalesReportExport implements FromCollection, WithHeadings, WithMapping, Sh
             $order->created_at->format('d/m/Y H:i:s'),
             $order->customer_name,
             $order->table ? $order->table->name : strtoupper($order->order_type),
-            $order->user?->name ?? 'Kasir',
+            $order->user?->name ?? 'Cashier',
             $order->items->sum('quantity'),
             (float) $order->subtotal,
             (float) $order->discount_amount,
             (float) $order->tax_amount,
             (float) $order->service_charge,
             (float) $order->total_amount,
-            $order->payments->pluck('payment_method')->implode(', ') ?: 'Tunai',
+            $order->payments->pluck('payment_method')->implode(', ') ?: 'Cash',
             strtoupper($order->status),
         ];
     }

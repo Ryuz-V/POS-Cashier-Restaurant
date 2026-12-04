@@ -49,19 +49,19 @@ class CategoryController extends Controller
 
         ActivityLog::log(
             'CREATE_CATEGORY',
-            "Administrator membuat kategori baru: {$category->name}"
+            "Administrator created a new category: {$category->name}"
         );
 
         if ($request->wantsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => "Kategori {$category->name} berhasil ditambahkan!",
+                'message' => "Category {$category->name} added successfully!",
                 'data' => $category,
             ], 201);
         }
 
         return redirect()->route('admin.categories.index')
-            ->with('success', "Kategori {$category->name} berhasil ditambahkan!");
+            ->with('success', "Category {$category->name} added successfully!");
     }
 
     public function update(Request $request, Category $category)
@@ -82,19 +82,19 @@ class CategoryController extends Controller
 
         ActivityLog::log(
             'UPDATE_CATEGORY',
-            "Administrator memperbarui kategori: {$category->name}"
+            "Administrator updated category: {$category->name}"
         );
 
         if ($request->wantsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => "Kategori {$category->name} berhasil diperbarui!",
+                'message' => "Category {$category->name} updated successfully!",
                 'data' => $category,
             ]);
         }
 
         return redirect()->route('admin.categories.index')
-            ->with('success', "Kategori {$category->name} berhasil diperbarui!");
+            ->with('success', "Category {$category->name} updated successfully!");
     }
 
     public function destroy(Request $request, Category $category)
@@ -103,10 +103,10 @@ class CategoryController extends Controller
             if ($request->wantsJson()) {
                 return response()->json([
                     'success' => false,
-                    'message' => "Kategori {$category->name} tidak dapat dihapus karena masih memiliki {$category->menus()->count()} menu."
+                    'message' => "Category {$category->name} cannot be deleted because it still has {$category->menus()->count()} menu items."
                 ], 422);
             }
-            return back()->with('error', "Kategori {$category->name} tidak dapat dihapus karena masih memiliki {$category->menus()->count()} menu.");
+            return back()->with('error', "Category {$category->name} cannot be deleted because it still has {$category->menus()->count()} menu items.");
         }
 
         $name = $category->name;
@@ -114,17 +114,17 @@ class CategoryController extends Controller
 
         ActivityLog::log(
             'DELETE_CATEGORY',
-            "Administrator menghapus kategori: {$name}"
+            "Administrator deleted category: {$name}"
         );
 
         if ($request->wantsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => "Kategori {$name} berhasil dihapus."
+                'message' => "Category {$name} deleted successfully."
             ]);
         }
 
         return redirect()->route('admin.categories.index')
-            ->with('success', "Kategori {$name} berhasil dihapus.");
+            ->with('success', "Category {$name} deleted successfully.");
     }
 }

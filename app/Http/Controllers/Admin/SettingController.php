@@ -33,17 +33,17 @@ class SettingController extends Controller
 
         ActivityLog::log(
             'UPDATE_SETTINGS',
-            "Administrator memperbarui pengaturan toko dan konfigurasi struk thermal."
+            "Administrator updated store settings and thermal receipt configuration."
         );
 
         if ($request->wantsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => 'Konfigurasi restoran & pengaturan struk berhasil disimpan!',
+                'message' => 'Restaurant configuration & receipt settings saved successfully!',
                 'data' => Setting::pluck('value', 'key')
             ]);
         }
 
-        return back()->with('success', 'Konfigurasi restoran & pengaturan struk berhasil disimpan!');
+        return back()->with('success', 'Restaurant configuration & receipt settings saved successfully!');
     }
 }

@@ -1,4 +1,4 @@
-<x-layouts.app title="Inventaris Bahan Baku & Stok" subtitle="Pantau stok bahan, catat pembelian masuk, limbah, dan penyesuaian stok opname">
+<x-layouts.app title="Ingredients & Stock Inventory" subtitle="Monitor ingredient stock, record incoming purchases, waste, and stock count adjustments">
     <div x-data="{
         adjustModal: false,
         addIngModal: false,
@@ -20,7 +20,7 @@
             <form method="GET" action="{{ route('admin.inventory.index') }}" class="flex flex-wrap items-center gap-3 w-full sm:w-auto">
                 <!-- Search -->
                 <div class="relative w-full sm:w-64">
-                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari bahan atau SKU..."
+                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Search ingredient or SKU..."
                         class="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-2xl text-xs focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all">
                     <svg class="w-4 h-4 text-gray-400 absolute left-3.5 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
@@ -30,8 +30,8 @@
                 <!-- Status Filter -->
                 <select name="status" onchange="this.form.submit()"
                     class="py-2.5 px-4 bg-gray-50 border border-gray-200 rounded-2xl text-xs text-gray-700 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
-                    <option value="">Semua Stok</option>
-                    <option value="low_stock" {{ request('status') === 'low_stock' ? 'selected' : '' }}>⚠️ Stok Kritis (Menipis)</option>
+                    <option value="">All Stock</option>
+                    <option value="low_stock" {{ request('status') === 'low_stock' ? 'selected' : '' }}>⚠️ Critical Stock (Low)</option>
                 </select>
 
                 @if(request()->anyFilled(['search', 'status']))
@@ -42,11 +42,11 @@
             <div class="flex items-center space-x-3 w-full sm:w-auto">
                 <a href="{{ route('admin.inventory.movements') }}"
                     class="py-2.5 px-4 rounded-2xl border border-gray-200 hover:border-gray-300 bg-gray-50 text-gray-700 font-bold text-xs transition-colors">
-                    📜 Riwayat Mutasi
+                    📜 Movement History
                 </a>
                 <button type="button" @click="addIngModal = true"
                     class="py-2.5 px-5 rounded-2xl bg-gradient-to-r from-brand-500 to-brand-600 hover:from-brand-600 text-white font-bold text-xs shadow-md shadow-brand-500/25 transition-all">
-                    + Tambah Bahan Baku
+                    + Add Ingredient
                 </button>
             </div>
         </div>
@@ -55,8 +55,8 @@
         <div class="bg-white rounded-3xl border border-gray-100 shadow-soft overflow-hidden">
             <div class="p-6 border-b border-gray-100 flex items-center justify-between">
                 <div>
-                    <h3 class="font-black text-gray-900 text-lg">Daftar Bahan Baku & Stok Fisik</h3>
-                    <p class="text-xs text-gray-400 mt-0.5">Total {{ $ingredients->total() }} bahan terdata di dapur</p>
+                    <h3 class="font-black text-gray-900 text-lg">Ingredients & Physical Stock</h3>
+                    <p class="text-xs text-gray-400 mt-0.5">Total {{ $ingredients->total() }} ingredients recorded in kitchen</p>
                 </div>
             </div>
 
@@ -64,12 +64,12 @@
                 <table class="w-full text-left text-xs">
                     <thead>
                         <tr class="bg-gray-50/60 border-b border-gray-100 text-gray-400 uppercase tracking-wider">
-                            <th class="py-4 px-6 font-extrabold">Bahan Baku</th>
+                            <th class="py-4 px-6 font-extrabold">Ingredient</th>
                             <th class="py-4 px-6 font-extrabold">SKU</th>
-                            <th class="py-4 px-6 font-extrabold">Stok Saat Ini</th>
-                            <th class="py-4 px-6 font-extrabold">Batas Minimal</th>
-                            <th class="py-4 px-6 font-extrabold">Estimasi Biaya / Satuan</th>
-                            <th class="py-4 px-6 font-extrabold text-right">Mutasi Cepat</th>
+                            <th class="py-4 px-6 font-extrabold">Current Stock</th>
+                            <th class="py-4 px-6 font-extrabold">Minimum Threshold</th>
+                            <th class="py-4 px-6 font-extrabold">Est. Cost / Unit</th>
+                            <th class="py-4 px-6 font-extrabold text-right">Quick Adjustment</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100">
@@ -83,7 +83,7 @@
                                         <span>{{ $ing->name }}</span>
                                         @if ($isLow)
                                             <span class="px-2 py-0.5 rounded-lg bg-rose-500 text-white text-[9px] font-black uppercase animate-pulse">
-                                                Stok Tipis
+                                                Low Stock
                                             </span>
                                         @endif
                                     </div>
@@ -99,31 +99,31 @@
                                     Rp {{ number_format($ing->cost_per_unit, 0, ',', '.') }} / {{ $ing->unit }}
                                 </td>
                                 <td class="py-4 px-6 text-right space-x-1.5">
-                                    <!-- Stock In (Beli) -->
+                                    <!-- Stock In (Purchase) -->
                                     <button type="button" @click="openAdjust({{ $ing->toJson() }}, 'in')"
                                         class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-[11px] transition-colors"
-                                        title="Stok Masuk / Pembelian">
-                                        + Masuk
+                                        title="Stock In / Purchase">
+                                        + In
                                     </button>
 
-                                    <!-- Waste / Rusak -->
+                                    <!-- Waste / Spoiled -->
                                     <button type="button" @click="openAdjust({{ $ing->toJson() }}, 'waste')"
                                         class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-[11px] transition-colors"
-                                        title="Limbah / Rusak">
-                                        - Limbah
+                                        title="Waste / Spoiled">
+                                        - Waste
                                     </button>
 
-                                    <!-- Opname -->
+                                    <!-- Stock Count -->
                                     <button type="button" @click="openAdjust({{ $ing->toJson() }}, 'adjustment')"
                                         class="px-2.5 py-1.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-[11px] transition-colors"
-                                        title="Penyesuaian Stok Opname">
-                                        ⚖️ Opname
+                                        title="Stock Count Adjustment">
+                                        ⚖️ Count
                                     </button>
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="py-12 text-center text-gray-400">Tidak ada bahan baku tercatat.</td>
+                                <td colspan="6" class="py-12 text-center text-gray-400">No ingredients recorded yet.</td>
                             </tr>
                         @endforelse
                     </tbody>
@@ -143,7 +143,7 @@
             <div @click.away="adjustModal = false" class="bg-white rounded-3xl p-8 max-w-lg w-full shadow-2xl border border-gray-100">
                 <div class="flex items-center justify-between mb-4">
                     <div>
-                        <h3 class="font-black text-gray-900 text-lg">Catat Mutasi Stok</h3>
+                        <h3 class="font-black text-gray-900 text-lg">Record Stock Movement</h3>
                         <p class="text-xs text-brand-500 font-bold font-mono" x-text="adjustIngName"></p>
                     </div>
                     <button type="button" @click="adjustModal = false" class="text-gray-400 hover:text-gray-600 text-lg font-bold">✕</button>
@@ -155,22 +155,22 @@
 
                     <!-- Type Selection -->
                     <div>
-                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Jenis Mutasi</label>
+                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Movement Type</label>
                         <div class="grid grid-cols-3 gap-2">
                             <label class="p-2.5 rounded-xl border border-gray-200 text-center cursor-pointer text-xs font-bold"
                                 :class="adjustType === 'in' ? 'bg-emerald-50 border-emerald-500 text-emerald-700' : 'bg-gray-50 text-gray-600'">
                                 <input type="radio" name="type" value="in" x-model="adjustType" class="hidden">
-                                📥 Masuk (Beli)
+                                📥 Stock In (Buy)
                             </label>
                             <label class="p-2.5 rounded-xl border border-gray-200 text-center cursor-pointer text-xs font-bold"
                                 :class="adjustType === 'waste' ? 'bg-rose-50 border-rose-500 text-rose-700' : 'bg-gray-50 text-gray-600'">
                                 <input type="radio" name="type" value="waste" x-model="adjustType" class="hidden">
-                                🗑️ Limbah (Rusak)
+                                🗑️ Waste (Spoiled)
                             </label>
                             <label class="p-2.5 rounded-xl border border-gray-200 text-center cursor-pointer text-xs font-bold"
                                 :class="adjustType === 'adjustment' ? 'bg-amber-50 border-amber-500 text-amber-700' : 'bg-gray-50 text-gray-600'">
                                 <input type="radio" name="type" value="adjustment" x-model="adjustType" class="hidden">
-                                ⚖️ Opname Fisik
+                                ⚖️ Physical Count
                             </label>
                         </div>
                     </div>
@@ -178,7 +178,7 @@
                     <!-- Quantity Input -->
                     <div>
                         <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
-                            <span x-text="adjustType === 'adjustment' ? 'Jumlah Riil Stok Fisik' : 'Jumlah Perubahan'"></span>
+                            <span x-text="adjustType === 'adjustment' ? 'Actual Physical Stock Qty' : 'Change Quantity'"></span>
                             (<span x-text="adjustIngUnit"></span>)
                         </label>
                         <input type="number" step="0.01" min="0.01" name="quantity" required placeholder="0"
@@ -187,9 +187,9 @@
 
                     <!-- Supplier (only for stock in) -->
                     <div x-show="adjustType === 'in'">
-                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Supplier Pemasok</label>
+                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Supplier</label>
                         <select name="supplier_id" class="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-2xl text-xs text-gray-700">
-                            <option value="">Pilih Supplier (Opsional)</option>
+                            <option value="">Select Supplier (Optional)</option>
                             @foreach ($suppliers as $sup)
                                 <option value="{{ $sup->id }}">{{ $sup->name }}</option>
                             @endforeach
@@ -198,26 +198,26 @@
 
                     <!-- Cost per Unit -->
                     <div x-show="adjustType === 'in'">
-                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Harga Beli Baru per Satuan (Rp)</label>
-                        <input type="number" name="cost_per_unit" placeholder="Opsional"
+                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">New Purchase Price per Unit (Rp)</label>
+                        <input type="number" name="cost_per_unit" placeholder="Optional"
                             class="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-2xl text-xs font-mono text-gray-900">
                     </div>
 
                     <!-- Notes -->
                     <div>
-                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Catatan Keterangan</label>
-                        <input type="text" name="notes" placeholder="Contoh: Belanja mingguan pasar / Sayur busuk kena hujan"
+                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Notes</label>
+                        <input type="text" name="notes" placeholder="e.g. Weekly market purchase / Spoiled vegetables"
                             class="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-2xl text-xs text-gray-900">
                     </div>
 
                     <div class="pt-4 flex items-center justify-end space-x-3">
                         <button type="button" @click="adjustModal = false"
                             class="px-5 py-2.5 rounded-2xl bg-gray-100 text-gray-600 font-bold text-xs hover:bg-gray-200">
-                            Batal
+                            Cancel
                         </button>
                         <button type="submit"
                             class="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-brand-500 to-brand-600 text-white font-bold text-xs shadow-md shadow-brand-500/25">
-                            Simpan Mutasi
+                            Save Movement
                         </button>
                     </div>
                 </form>
@@ -229,26 +229,26 @@
             class="fixed inset-0 z-50 overflow-y-auto bg-gray-900/60 backdrop-blur-sm flex items-center justify-center p-4">
             <div @click.away="addIngModal = false" class="bg-white rounded-3xl p-8 max-w-lg w-full shadow-2xl border border-gray-100">
                 <div class="flex items-center justify-between mb-4">
-                    <h3 class="font-black text-gray-900 text-lg">Tambah Bahan Baku Baru</h3>
+                    <h3 class="font-black text-gray-900 text-lg">Add New Ingredient</h3>
                     <button type="button" @click="addIngModal = false" class="text-gray-400 hover:text-gray-600 text-lg font-bold">✕</button>
                 </div>
 
                 <form action="{{ route('admin.inventory.ingredients.store') }}" method="POST" class="space-y-4">
                     @csrf
                     <div>
-                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Nama Bahan Baku</label>
-                        <input type="text" name="name" required placeholder="Contoh: Daging Sapi Sirloin"
+                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Ingredient Name</label>
+                        <input type="text" name="name" required placeholder="e.g. Beef Sirloin"
                             class="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-2xl text-xs text-gray-900">
                     </div>
 
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">SKU / Kode</label>
+                            <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">SKU / Code</label>
                             <input type="text" name="sku" placeholder="ING-SIRLOIN-01"
                                 class="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-2xl text-xs font-mono text-gray-900">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Satuan Unit</label>
+                            <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Unit</label>
                             <input type="text" name="unit" required placeholder="gram, ml, pcs"
                                 class="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-2xl text-xs text-gray-900">
                         </div>
@@ -256,19 +256,19 @@
 
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Stok Awal</label>
+                            <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Initial Stock</label>
                             <input type="number" step="0.01" name="current_stock" value="0" min="0" required
                                 class="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-2xl text-xs font-mono font-bold text-gray-900">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Batas Minimum Alert</label>
+                            <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Minimum Alert Threshold</label>
                             <input type="number" step="0.01" name="minimum_stock" value="10" min="0" required
                                 class="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-2xl text-xs font-mono text-gray-900">
                         </div>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Biaya Modal per Satuan (Rp)</label>
+                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Cost per Unit (Rp)</label>
                         <input type="number" name="cost_per_unit" value="0" min="0"
                             class="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-2xl text-xs font-mono text-gray-900">
                     </div>
@@ -276,11 +276,11 @@
                     <div class="pt-4 flex items-center justify-end space-x-3">
                         <button type="button" @click="addIngModal = false"
                             class="px-5 py-2.5 rounded-2xl bg-gray-100 text-gray-600 font-bold text-xs hover:bg-gray-200">
-                            Batal
+                            Cancel
                         </button>
                         <button type="submit"
                             class="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-brand-500 to-brand-600 text-white font-bold text-xs shadow-md shadow-brand-500/25">
-                            Simpan Bahan Baku
+                            Save Ingredient
                         </button>
                     </div>
                 </form>

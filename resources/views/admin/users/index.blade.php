@@ -1,11 +1,11 @@
-<x-layouts.app title="Manajemen Pengguna" subtitle="Kelola hak akses kasir, koki dapur, dan administrator restoran">
+<x-layouts.app title="User Management" subtitle="Manage access permissions for cashiers, kitchen chefs, and restaurant administrators">
     <div class="space-y-6">
         <!-- Top Toolbar -->
         <div class="bg-white rounded-3xl p-6 border border-gray-100 shadow-soft flex flex-col sm:flex-row items-center justify-between gap-4">
             <form method="GET" action="{{ route('admin.users.index') }}" class="flex flex-wrap items-center gap-3 w-full sm:w-auto">
                 <!-- Search -->
                 <div class="relative w-full sm:w-64">
-                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama, email, no HP..."
+                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Search name, email, phone..."
                         class="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-2xl text-xs focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 transition-all">
                     <svg class="w-4 h-4 text-gray-400 absolute left-3.5 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
@@ -15,10 +15,10 @@
                 <!-- Role Filter -->
                 <select name="role" onchange="this.form.submit()"
                     class="py-2.5 px-4 bg-gray-50 border border-gray-200 rounded-2xl text-xs text-gray-700 focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500">
-                    <option value="">Semua Peran</option>
+                    <option value="">All Roles</option>
                     @foreach ($roles as $r)
                         <option value="{{ $r->name }}" {{ request('role') === $r->name ? 'selected' : '' }}>
-                            Peran: {{ strtoupper($r->name) }}
+                            Role: {{ strtoupper($r->name) }}
                         </option>
                     @endforeach
                 </select>
@@ -30,7 +30,7 @@
 
             <a href="{{ route('admin.users.create') }}"
                 class="w-full sm:w-auto inline-flex items-center justify-center space-x-2 py-3 px-5 rounded-2xl bg-gradient-to-r from-brand-500 to-brand-600 hover:from-brand-600 hover:to-brand-700 text-white font-bold text-xs shadow-md shadow-brand-500/25 transition-all">
-                <span>+ Tambah Pengguna</span>
+                <span>+ Add User</span>
             </a>
         </div>
 
@@ -40,11 +40,11 @@
                 <table class="w-full text-left text-xs">
                     <thead>
                         <tr class="bg-gray-50/60 border-b border-gray-100 text-gray-400 uppercase tracking-wider">
-                            <th class="py-4 px-6 font-extrabold">Pengguna</th>
-                            <th class="py-4 px-6 font-extrabold">Kontak</th>
-                            <th class="py-4 px-6 font-extrabold">Peran (Role)</th>
+                            <th class="py-4 px-6 font-extrabold">User</th>
+                            <th class="py-4 px-6 font-extrabold">Contact</th>
+                            <th class="py-4 px-6 font-extrabold">Role</th>
                             <th class="py-4 px-6 font-extrabold">Status</th>
-                            <th class="py-4 px-6 font-extrabold text-right">Aksi</th>
+                            <th class="py-4 px-6 font-extrabold text-right">Actions</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100">
@@ -78,7 +78,7 @@
                                         <button type="submit"
                                             class="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-bold transition-all {{ $user->is_active ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100' : 'bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100' }}">
                                             <span class="w-1.5 h-1.5 rounded-full {{ $user->is_active ? 'bg-emerald-500' : 'bg-rose-500' }}"></span>
-                                            <span>{{ $user->is_active ? 'Aktif' : 'Nonaktif' }}</span>
+                                            <span>{{ $user->is_active ? 'Active' : 'Inactive' }}</span>
                                         </button>
                                     </form>
                                 </td>
@@ -88,12 +88,12 @@
                                         Edit
                                     </a>
                                     @if ($user->id !== auth()->id())
-                                        <form method="POST" action="{{ route('admin.users.destroy', $user) }}" class="inline" onsubmit="return confirm('Apakah Anda yakin ingin menghapus pengguna {{ $user->name }}?')">
+                                        <form method="POST" action="{{ route('admin.users.destroy', $user) }}" class="inline" onsubmit="return confirm('Are you sure you want to delete user {{ $user->name }}?')">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit"
                                                 class="inline-flex px-3 py-1.5 rounded-xl bg-gray-50 hover:bg-rose-50 text-gray-600 hover:text-rose-600 font-bold text-xs border border-gray-200 transition-colors">
-                                                Hapus
+                                                Delete
                                             </button>
                                         </form>
                                     @endif
@@ -102,7 +102,7 @@
                         @empty
                             <tr>
                                 <td colspan="5" class="py-12 text-center text-gray-400">
-                                    Tidak ada data pengguna ditemukan.
+                                    No users found.
                                 </td>
                             </tr>
                         @endforelse

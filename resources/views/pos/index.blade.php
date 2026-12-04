@@ -1,12 +1,12 @@
-<x-layouts.app title="Kasir & Katalog Menu" :withHeader="false">
+<x-layouts.app title="POS & Menu Catalog" :withHeader="false">
     <!-- POS Tablet & Desktop Full-Height Layout matching Gambar 2 -->
     <div x-data="{
         search: '',
         activeCategory: 'all',
         showUpgradeBanner: true,
-        recipient: 'Hilal Achmad',
-        selectedTableId: '{{ $tables->first()?->id }}',
-        selectedTableNumber: '{{ $tables->first()?->number ?? '19' }}',
+        recipient: '{{ request('customer_name') ?: 'Hilal Achmad' }}',
+        selectedTableId: '{{ request('table_id') ?: ($tables->first()?->id ?? '') }}',
+        selectedTableNumber: '{{ request('table_id') ? ($tables->firstWhere('id', request('table_id'))?->number ?? ($tables->first()?->number ?? '19')) : ($tables->first()?->number ?? '19') }}',
         orderType: 'dine_in',
         orderNotes: '',
 
@@ -118,7 +118,7 @@
         // Cart Actions
         openModifierOrAdd(menu) {
             if (!menu.is_available) {
-                alert('Menu ini saat ini sedang habis (sold out).');
+                alert('This menu item is currently sold out.');
                 return;
             }
 
@@ -146,7 +146,7 @@
                     menu_id: menu.id,
                     name: menu.name,
                     variant_id: null,
-                    variant_name: menu.description ? menu.description.substring(0, 24) : 'Standar',
+                    variant_name: menu.description ? menu.description.substring(0, 24) : 'Standard',
                     addon_ids: [],
                     notes: '',
                     price: parseFloat(menu.price),
@@ -173,7 +173,7 @@
                 menu_id: menu.id,
                 name: menu.name,
                 variant_id: this.selectedVariantId,
-                variant_name: variantName || 'Pilihan Kustom',
+                variant_name: variantName || 'Custom Selection',
                 addon_ids: [...this.selectedAddonIds],
                 notes: this.itemCustomNotes,
                 price: finalPrice,
@@ -192,7 +192,7 @@
         },
 
         clearCart() {
-            if (confirm('Kosongkan semua item dalam keranjang?')) {
+            if (confirm('Clear all items from the cart?')) {
                 this.cart = [];
                 this.discountAmount = 0;
                 this.discountCode = '';
@@ -254,7 +254,7 @@
         // Buka Modal Pembayaran
         openPaymentModal() {
             if (this.cart.length === 0) {
-                alert('Keranjang pesanan masih kosong! Silakan pilih menu terlebih dahulu.');
+                alert('The order cart is empty! Please select a menu item first.');
                 return;
             }
             this.cashTendered = this.grandTotal;
@@ -267,7 +267,7 @@
             if (this.isSubmitting) return;
 
             if (this.paymentMethod === 'cash' && this.cashTendered < this.grandTotal) {
-                alert('Nominal uang tunai kurang dari total tagihan!');
+                alert('Cash tendered is less than the total bill!');
                 return;
             }
 
@@ -312,10 +312,10 @@
                     this.cart = []; // Kosongkan keranjang
                     try { localStorage.removeItem('amarta_cart'); } catch(e) {}
                 } else {
-                    alert('Gagal memproses transaksi: ' + (result.message || 'Terjadi kesalahan sistem.'));
+                    alert('Failed to process transaction: ' + (result.message || 'A system error occurred.'));
                 }
             } catch (err) {
-                alert('Terjadi kesalahan jaringan: ' + err.message);
+                alert('Network error occurred: ' + err.message);
             } finally {
                 this.isSubmitting = false;
             }
@@ -366,7 +366,7 @@
 
         async openShift() {
             if (this.startingCashInput < 0) {
-                alert('Modal awal tidak boleh kurang dari Rp 0.');
+                alert('Starting cash cannot be less than Rp 0.');
                 return;
             }
             this.isShiftSubmitting = true;
@@ -382,14 +382,14 @@
                 });
                 let data = await res.json();
                 if (res.ok && data.success) {
-                    alert('Shift kasir berhasil dibuka!');
+                    alert('Cashier shift opened successfully!');
                     await this.checkCurrentShift();
                     this.showShiftModal = false;
                 } else {
-                    alert(data.message || 'Gagal membuka shift.');
+                    alert(data.message || 'Failed to open shift.');
                 }
             } catch (err) {
-                alert('Terjadi kesalahan: ' + err.message);
+                alert('An error occurred: ' + err.message);
             } finally {
                 this.isShiftSubmitting = false;
             }
@@ -397,10 +397,10 @@
 
         async closeShift() {
             if (this.actualCashInput < 0) {
-                alert('Kas fisik tidak boleh bernilai negatif.');
+                alert('Actual cash cannot be negative.');
                 return;
             }
-            if (!confirm('Apakah Anda yakin ingin menutup dan merekonsiliasi shift ini?')) return;
+            if (!confirm('Are you sure you want to close and reconcile this shift?')) return;
 
             this.isShiftSubmitting = true;
             try {
@@ -419,15 +419,15 @@
                 let data = await res.json();
                 if (res.ok && data.success) {
                     let diff = data.summary.difference;
-                    let diffMsg = diff === 0 ? 'Kas seimbang (Rp 0)!' : (diff > 0 ? 'Surplus: +Rp ' + diff.toLocaleString('id-ID') : 'Selisih kurang: -Rp ' + Math.abs(diff).toLocaleString('id-ID'));
-                    alert('Shift berhasil ditutup!\n' + diffMsg);
+                    let diffMsg = diff === 0 ? 'Cash balanced (Rp 0)!' : (diff > 0 ? 'Surplus: +Rp ' + diff.toLocaleString('id-ID') : 'Shortage: -Rp ' + Math.abs(diff).toLocaleString('id-ID'));
+                    alert('Shift closed successfully!\n' + diffMsg);
                     await this.checkCurrentShift();
                     this.showShiftModal = false;
                 } else {
-                    alert(data.message || 'Gagal menutup shift.');
+                    alert(data.message || 'Failed to close shift.');
                 }
             } catch (err) {
-                alert('Terjadi kesalahan: ' + err.message);
+                alert('An error occurred: ' + err.message);
             } finally {
                 this.isShiftSubmitting = false;
             }
@@ -447,13 +447,13 @@
 
         async holdCurrentOrder() {
             if (this.cart.length === 0) {
-                alert('Keranjang belanja kosong. Masukkan minimal 1 menu untuk ditahan.');
+                alert('Cart is empty. Add at least 1 item to hold the order.');
                 return;
             }
             this.isHoldingOrder = true;
             try {
                 let payload = {
-                    customer_name: this.recipient || 'Tamu Resto',
+                    customer_name: this.recipient || 'Guest',
                     table_id: this.orderType === 'dine_in' ? this.selectedTableId : null,
                     order_type: this.orderType,
                     subtotal: this.subtotal,
@@ -472,17 +472,17 @@
                 });
                 let data = await res.json();
                 if (res.ok && data.success) {
-                    alert('Pesanan tamu ' + payload.customer_name + ' berhasil ditahan (parkir).');
+                    alert('Order for ' + payload.customer_name + ' has been placed on hold.');
                     this.cart = [];
                     this.discountAmount = 0;
                     this.discountCode = '';
                     try { localStorage.removeItem('amarta_cart'); } catch(e) {}
                     await this.fetchHeldOrders();
                 } else {
-                    alert(data.message || 'Gagal menahan pesanan.');
+                    alert(data.message || 'Failed to hold order.');
                 }
             } catch (err) {
-                alert('Terjadi kesalahan: ' + err.message);
+                alert('An error occurred: ' + err.message);
             } finally {
                 this.isHoldingOrder = false;
             }
@@ -513,7 +513,7 @@
                         menu_id: item.menu_id,
                         name: item.menu_name,
                         variant_id: null,
-                        variant_name: 'Pilihan Semula',
+                        variant_name: 'Original Selection',
                         addon_ids: [],
                         notes: item.notes || '',
                         price: parseFloat(item.unit_price),
@@ -522,17 +522,17 @@
                     }));
                     await this.fetchHeldOrders();
                     this.showHeldOrdersModal = false;
-                    alert('Pesanan ' + ord.customer_name + ' berhasil dipanggil kembali ke keranjang!');
+                    alert('Order for ' + ord.customer_name + ' has been resumed to the cart!');
                 } else {
-                    alert(data.message || 'Gagal memanggil pesanan.');
+                    alert(data.message || 'Failed to resume order.');
                 }
             } catch (err) {
-                alert('Terjadi kesalahan: ' + err.message);
+                alert('An error occurred: ' + err.message);
             }
         },
 
         async voidHeldOrder(orderId) {
-            let reason = prompt('Masukkan alasan pembatalan / void pesanan:');
+            let reason = prompt('Enter reason for cancelling / voiding the order:');
             if (!reason) return;
 
             try {
@@ -547,13 +547,13 @@
                 });
                 let data = await res.json();
                 if (res.ok && data.success) {
-                    alert('Pesanan berhasil dibatalkan (void).');
+                    alert('Order has been voided.');
                     await this.fetchHeldOrders();
                 } else {
-                    alert(data.message || 'Gagal membatalkan pesanan.');
+                    alert(data.message || 'Failed to void order.');
                 }
             } catch (err) {
-                alert('Terjadi kesalahan: ' + err.message);
+                alert('An error occurred: ' + err.message);
             }
         }
     }"
@@ -582,7 +582,7 @@
                             class="px-3 py-1 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition-all shadow-xs"
                             :class="hasActiveShift ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200' : 'bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200 animate-pulse'">
                             <span class="w-2 h-2 rounded-full" :class="hasActiveShift ? 'bg-emerald-500' : 'bg-amber-500'"></span>
-                            <span x-text="hasActiveShift ? 'Shift Aktif' : 'Buka Shift (F2)'"></span>
+                            <span x-text="hasActiveShift ? 'Active Shift' : 'Open Shift (F2)'"></span>
                         </button>
                     </div>
 
@@ -590,14 +590,14 @@
                         <!-- Held Orders Button -->
                         <button type="button" @click="showHeldOrdersModal = true; fetchHeldOrders()"
                             class="px-3 py-1 rounded-xl bg-gray-50 hover:bg-gray-100 border border-gray-200 text-xs font-bold text-gray-700 flex items-center space-x-1.5 transition-all shadow-xs"
-                            title="Lihat pesanan yang sedang diparkir">
-                            <span>⏸️ Parkir</span>
+                            title="View held orders">
+                            <span>⏸️ Hold</span>
                             <span class="px-1.5 py-0.2 rounded-full bg-[#FF6B00] text-white text-[10px] font-mono font-bold"
                                 x-text="heldOrders.length"></span>
                         </button>
 
                         <a href="{{ route('pos.orders') }}" class="text-xs font-semibold text-gray-400 hover:text-[#FF6B00] transition-colors ml-2 hidden sm:inline">
-                            Riwayat →
+                            History →
                         </a>
                     </div>
                 </div>
@@ -621,7 +621,7 @@
                                     <div class="w-7 h-7 rounded-full border-2 border-[#FF6B00] flex items-center justify-center text-[9px] font-black text-[#FF6B00]">
                                         85%
                                     </div>
-                                    <span>{{ $order->status === 'processing' ? 'On Progress' : 'Menunggu' }}</span>
+                                    <span>{{ $order->status === 'processing' ? 'In Progress' : 'Pending' }}</span>
                                 </div>
                                 <a href="{{ route('pos.receipt', $order) }}" target="_blank" class="font-semibold text-gray-400 hover:text-[#FF6B00]">
                                     {{ $order->items->count() }} items →
@@ -694,7 +694,7 @@
 
                     <div class="flex items-center space-x-3 flex-1 max-w-sm justify-end">
                         <div class="relative w-full max-w-xs">
-                            <input type="text" x-model="search" x-ref="posSearchInput" placeholder="Cari menu... (F1)"
+                            <input type="text" x-model="search" x-ref="posSearchInput" placeholder="Search menu... (F1)"
                                 class="w-full pl-9 pr-4 py-2 bg-white border border-gray-200/80 rounded-full text-xs text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#FF6B00]/20 focus:border-[#FF6B00] shadow-sm transition-all">
                             <svg class="w-4 h-4 text-gray-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
@@ -779,7 +779,7 @@
                                     @endif
                                     @if ($menu->variants->count() > 0 || $menu->addons->count() > 0)
                                         <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-black/60 text-white text-[9px] font-bold">
-                                            + Varian
+                                            + Variants
                                         </span>
                                     @endif
                                 </div>
@@ -814,12 +814,12 @@
                         Current Order
                     </h2>
                     <div class="flex items-center space-x-1">
-                        <button type="button" @click="clearCart()" class="w-8 h-8 rounded-full hover:bg-gray-100 text-gray-400 hover:text-gray-700 flex items-center justify-center transition-colors" title="Kosongkan Keranjang">
+                        <button type="button" @click="clearCart()" class="w-8 h-8 rounded-full hover:bg-gray-100 text-gray-400 hover:text-gray-700 flex items-center justify-center transition-colors" title="Clear Cart">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
                             </svg>
                         </button>
-                        <button type="button" class="w-8 h-8 rounded-full hover:bg-gray-100 text-gray-400 hover:text-gray-700 flex items-center justify-center transition-colors text-base font-black" title="Opsi Pesanan">
+                        <button type="button" class="w-8 h-8 rounded-full hover:bg-gray-100 text-gray-400 hover:text-gray-700 flex items-center justify-center transition-colors text-base font-black" title="Order Options">
                             •••
                         </button>
                     </div>
@@ -868,20 +868,20 @@
 
                 <!-- Voucher Promo Input -->
                 <div class="flex items-center space-x-2 mb-3">
-                    <input type="text" x-model="discountCode" placeholder="Kode Diskon (e.g. WEEKEND15)"
+                    <input type="text" x-model="discountCode" placeholder="Discount Code (e.g. WEEKEND15)"
                         class="flex-1 px-3 py-1.5 bg-gray-50 border border-gray-200 rounded-xl text-xs uppercase font-mono text-gray-900 focus:outline-none focus:ring-1 focus:ring-[#FF6B00]">
                     <button type="button" @click="
                         if (discountCode.toUpperCase() === 'WEEKEND15') {
                             discountAmount = Math.round(subtotal * 0.15);
-                            alert('Diskon 15% WEEKEND15 berhasil diterapkan!');
+                            alert('15% discount WEEKEND15 applied successfully!');
                         } else if (discountCode.toUpperCase() === 'HEMAT10') {
                             discountAmount = Math.min(25000, Math.round(subtotal * 0.10));
-                            alert('Diskon HEMAT10 berhasil diterapkan!');
+                            alert('Discount HEMAT10 applied successfully!');
                         } else {
-                            alert('Kode diskon tidak valid atau minimal belanja belum terpenuhi.');
+                            alert('Invalid discount code or minimum spend not met.');
                         }
                     " class="px-3 py-1.5 bg-gray-900 hover:bg-gray-800 text-white rounded-xl text-xs font-bold shadow-xs">
-                        Terapkan
+                        Apply
                     </button>
                 </div>
 
@@ -918,7 +918,7 @@
                     </template>
 
                     <div x-show="cart.length === 0" class="py-12 text-center text-xs text-gray-400">
-                        Keranjang transaksi masih kosong.
+                        The order cart is currently empty.
                     </div>
                 </div>
             </div>
@@ -956,13 +956,13 @@
                 <div class="grid grid-cols-3 gap-2 mt-2">
                     <button type="button" @click="holdCurrentOrder()" :disabled="cart.length === 0 || isHoldingOrder"
                         class="py-3 px-3 rounded-2xl bg-gray-100 hover:bg-gray-200 disabled:opacity-40 text-gray-700 font-bold text-xs flex items-center justify-center space-x-1.5 transition-all shadow-xs"
-                        title="Tahan pesanan sementara untuk melayani antrean lain (F4)">
-                        <span x-show="!isHoldingOrder">⏸️ Parkir (F4)</span>
+                        title="Hold order temporarily to serve another customer (F4)">
+                        <span x-show="!isHoldingOrder">⏸️ Hold (F4)</span>
                         <span x-show="isHoldingOrder" class="animate-spin text-xs">⏳</span>
                     </button>
                     <button type="button" @click="openPaymentModal()" :disabled="cart.length === 0"
                         class="col-span-2 py-3 px-4 rounded-2xl bg-[#FF6B00] hover:bg-[#EA580C] disabled:opacity-40 text-white font-bold text-xs tracking-wide shadow-lg shadow-orange-500/25 transition-all flex items-center justify-center space-x-2">
-                        <span>Bayar Sekarang (F9)</span>
+                        <span>Pay Now (F9)</span>
                     </button>
                 </div>
             </div>
@@ -985,7 +985,7 @@
                 <!-- Variants Selection (Radio) -->
                 <template x-if="activeMenuForModifier?.variants && activeMenuForModifier.variants.length > 0">
                     <div class="space-y-2">
-                        <label class="block text-xs font-extrabold uppercase tracking-wider text-gray-500">Pilih Varian Menu</label>
+                        <label class="block text-xs font-extrabold uppercase tracking-wider text-gray-500">Select Menu Variant</label>
                         <div class="grid grid-cols-2 gap-2">
                             <template x-for="v in activeMenuForModifier.variants" :key="v.id">
                                 <label class="p-3 rounded-2xl border cursor-pointer flex flex-col justify-between text-xs transition-all"
@@ -995,7 +995,7 @@
                                         <input type="radio" name="variant" :value="v.id" x-model="selectedVariantId"
                                             @change="selectedVariantAdjustment = parseFloat(v.price_adjustment)" class="text-[#FF6B00] focus:ring-[#FF6B00]">
                                     </div>
-                                    <span class="text-[10px] text-gray-400 mt-1 font-mono" x-text="v.price_adjustment > 0 ? '+ ' + formatRupiah(v.price_adjustment) : 'Gratis'"></span>
+                                    <span class="text-[10px] text-gray-400 mt-1 font-mono" x-text="v.price_adjustment > 0 ? '+ ' + formatRupiah(v.price_adjustment) : 'Free'"></span>
                                 </label>
                             </template>
                         </div>
@@ -1005,7 +1005,7 @@
                 <!-- Add-ons Selection (Checkboxes) -->
                 <template x-if="activeMenuForModifier?.addons && activeMenuForModifier.addons.length > 0">
                     <div class="space-y-2">
-                        <label class="block text-xs font-extrabold uppercase tracking-wider text-gray-500">Pilih Tambahan (Add-ons)</label>
+                        <label class="block text-xs font-extrabold uppercase tracking-wider text-gray-500">Select Add-ons</label>
                         <div class="space-y-2 max-h-40 overflow-y-auto pr-1">
                             <template x-for="addon in activeMenuForModifier.addons" :key="addon.id">
                                 <label class="p-2.5 rounded-xl border border-gray-100 bg-gray-50/50 flex items-center justify-between text-xs cursor-pointer hover:bg-gray-50">
@@ -1027,15 +1027,15 @@
 
                 <!-- Item Notes -->
                 <div>
-                    <label class="block text-xs font-extrabold uppercase tracking-wider text-gray-500 mb-1">Catatan Khusus Koki</label>
-                    <input type="text" x-model="itemCustomNotes" placeholder="e.g. Pedas level 3, kuah pisah, tanpa daun bawang"
+                    <label class="block text-xs font-extrabold uppercase tracking-wider text-gray-500 mb-1">Special Kitchen Notes</label>
+                    <input type="text" x-model="itemCustomNotes" placeholder="e.g. Spicy level 3, sauce on the side, no scallions"
                         class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-2xl text-xs focus:ring-2 focus:ring-[#FF6B00] text-gray-900 placeholder-gray-400">
                 </div>
 
                 <!-- Submit Button -->
                 <button type="button" @click="confirmModifierAdd()"
                     class="w-full py-3 px-4 rounded-2xl bg-[#FF6B00] hover:bg-[#EA580C] text-white font-bold text-xs shadow-md transition-all">
-                    Tambah ke Keranjang
+                    Add to Cart
                 </button>
             </div>
         </div>
@@ -1049,15 +1049,15 @@
                 <!-- Header -->
                 <div class="flex items-center justify-between pb-3 border-b border-gray-100">
                     <div>
-                        <h3 class="text-lg font-black text-gray-900">Proses Pembayaran</h3>
-                        <p class="text-xs text-gray-400 font-mono mt-0.5">Tamu: <span class="text-gray-900 font-bold" x-text="recipient"></span> • <span x-text="orderType === 'dine_in' ? 'Meja ' + selectedTableNumber : 'Takeaway'"></span></p>
+                        <h3 class="text-lg font-black text-gray-900">Process Payment</h3>
+                        <p class="text-xs text-gray-400 font-mono mt-0.5">Guest: <span class="text-gray-900 font-bold" x-text="recipient"></span> • <span x-text="orderType === 'dine_in' ? 'Table ' + selectedTableNumber : 'Takeaway'"></span></p>
                     </div>
                     <button type="button" @click="showPaymentModal = false" class="text-gray-400 hover:text-gray-600">✕</button>
                 </div>
 
                 <!-- Total Tagihan Box -->
                 <div class="p-4 rounded-2xl bg-orange-50 border border-orange-100 text-center">
-                    <span class="text-xs font-extrabold uppercase tracking-wider text-orange-600 block">Total Tagihan Final</span>
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-orange-600 block">Final Total Due</span>
                     <span class="text-3xl font-black text-[#FF6B00] font-mono mt-1 block" x-text="formatRupiah(grandTotal)"></span>
                 </div>
 
@@ -1067,7 +1067,7 @@
                         class="p-2.5 rounded-2xl border text-center transition-all flex flex-col items-center justify-center"
                         :class="paymentMethod === 'cash' ? 'border-[#FF6B00] bg-orange-50 text-[#FF6B00] font-bold shadow-xs' : 'border-gray-200 text-gray-600 hover:bg-gray-50'">
                         <span class="text-base">💵</span>
-                        <span class="text-[10px] mt-1">Tunai</span>
+                        <span class="text-[10px] mt-1">Cash</span>
                     </button>
                     <button type="button" @click="paymentMethod = 'qris'"
                         class="p-2.5 rounded-2xl border text-center transition-all flex flex-col items-center justify-center"
@@ -1092,7 +1092,7 @@
                 <!-- 1. Cash Section -->
                 <div x-show="paymentMethod === 'cash'" class="space-y-4">
                     <div>
-                        <label class="block text-xs font-bold text-gray-700 mb-1">Uang Tunai Diterima (Rp)</label>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">Cash Tendered (Rp)</label>
                         <input type="number" x-model.number="cashTendered"
                             class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-2xl text-base font-mono font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#FF6B00]">
                     </div>
@@ -1101,7 +1101,7 @@
                     <div class="flex flex-wrap gap-2">
                         <button type="button" @click="setExactCash()"
                             class="px-3 py-1.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-xs font-bold text-gray-700 shadow-xs">
-                            Uang Pas
+                            Exact Cash
                         </button>
                         <button type="button" @click="setQuickCash(50000)"
                             class="px-3 py-1.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-xs font-mono font-bold text-gray-700 shadow-xs">
@@ -1123,10 +1123,10 @@
 
                     <!-- Kembalian Box -->
                     <div class="p-3 rounded-2xl bg-gray-50 border border-gray-200 flex justify-between items-center text-xs">
-                        <span class="font-bold text-gray-600">Kembalian:</span>
+                        <span class="font-bold text-gray-600">Change:</span>
                         <span class="font-black text-base font-mono"
                             :class="cashTendered >= grandTotal ? 'text-emerald-600' : 'text-rose-600'"
-                            x-text="cashTendered >= grandTotal ? formatRupiah(changeAmount) : 'Kurang ' + formatRupiah(grandTotal - cashTendered)"></span>
+                            x-text="cashTendered >= grandTotal ? formatRupiah(changeAmount) : 'Short ' + formatRupiah(grandTotal - cashTendered)"></span>
                     </div>
                 </div>
 
@@ -1136,14 +1136,14 @@
                         <!-- Simulated QR Code -->
                         <img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=AMARTA-BOGA-POS-PAYMENT" alt="QRIS Code" class="w-40 h-40 object-contain">
                     </div>
-                    <p class="text-xs text-gray-500 font-mono">ID Ref: <span class="font-bold text-gray-900" x-text="qrisRef"></span></p>
-                    <p class="text-[11px] text-gray-400">Scan melalui BCA, GoPay, OVO, Dana, ShopeePay, atau Livin Mandiri</p>
+                    <p class="text-xs text-gray-500 font-mono">Ref ID: <span class="font-bold text-gray-900" x-text="qrisRef"></span></p>
+                    <p class="text-[11px] text-gray-400">Scan via BCA, GoPay, OVO, Dana, ShopeePay, or Livin' Mandiri</p>
                 </div>
 
                 <!-- 3. Debit / Credit Section -->
                 <div x-show="paymentMethod === 'debit' || paymentMethod === 'credit'" class="space-y-3">
                     <div>
-                        <label class="block text-xs font-bold text-gray-700 mb-1">Bank / Mesin EDC</label>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">Bank / EDC Terminal</label>
                         <select x-model="cardBank" class="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-2xl text-xs font-bold text-gray-900">
                             <option value="BCA">BCA (EDC 01)</option>
                             <option value="Mandiri">Mandiri (EDC 02)</option>
@@ -1152,7 +1152,7 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-gray-700 mb-1">4 Digit Terakhir Kartu</label>
+                        <label class="block text-xs font-bold text-gray-700 mb-1">Last 4 Digits of Card</label>
                         <input type="text" maxlength="4" x-model="cardLast4" placeholder="e.g. 4821"
                             class="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-2xl text-xs font-mono font-bold text-gray-900">
                     </div>
@@ -1161,26 +1161,26 @@
                 <!-- 4. Split Bill Section -->
                 <div x-show="paymentMethod === 'split'" class="space-y-3">
                     <div class="flex items-center justify-between text-xs font-bold">
-                        <span>Bagi rata menjadi:</span>
+                        <span>Split evenly into:</span>
                         <div class="flex items-center space-x-2">
                             <button type="button" @click="splitCount = 2; initSplitPayments()"
                                 class="px-2.5 py-1 rounded-lg border text-xs"
-                                :class="splitCount === 2 ? 'bg-[#FF6B00] text-white font-bold' : 'bg-gray-50 text-gray-600'">2 Orang</button>
+                                :class="splitCount === 2 ? 'bg-[#FF6B00] text-white font-bold' : 'bg-gray-50 text-gray-600'">2 People</button>
                             <button type="button" @click="splitCount = 3; initSplitPayments()"
                                 class="px-2.5 py-1 rounded-lg border text-xs"
-                                :class="splitCount === 3 ? 'bg-[#FF6B00] text-white font-bold' : 'bg-gray-50 text-gray-600'">3 Orang</button>
+                                :class="splitCount === 3 ? 'bg-[#FF6B00] text-white font-bold' : 'bg-gray-50 text-gray-600'">3 People</button>
                             <button type="button" @click="splitCount = 4; initSplitPayments()"
                                 class="px-2.5 py-1 rounded-lg border text-xs"
-                                :class="splitCount === 4 ? 'bg-[#FF6B00] text-white font-bold' : 'bg-gray-50 text-gray-600'">4 Orang</button>
+                                :class="splitCount === 4 ? 'bg-[#FF6B00] text-white font-bold' : 'bg-gray-50 text-gray-600'">4 People</button>
                         </div>
                     </div>
 
                     <div class="space-y-2 max-h-40 overflow-y-auto pr-1">
                         <template x-for="(sp, idx) in splitPayments" :key="idx">
                             <div class="p-2.5 rounded-xl border border-gray-100 bg-gray-50/70 flex items-center space-x-2 text-xs">
-                                <span class="font-bold text-gray-600 w-16" x-text="'Orang ' + (idx + 1)"></span>
+                                <span class="font-bold text-gray-600 w-16" x-text="'Person ' + (idx + 1)"></span>
                                 <select x-model="sp.method" class="bg-white border border-gray-200 rounded-lg text-xs py-1 px-2 font-bold">
-                                    <option value="cash">Tunai</option>
+                                    <option value="cash">Cash</option>
                                     <option value="qris">QRIS</option>
                                     <option value="debit">Debit</option>
                                 </select>
@@ -1194,10 +1194,10 @@
                 <!-- Submit Button -->
                 <button type="button" @click="processCheckout()" :disabled="isSubmitting"
                     class="w-full py-3.5 px-4 rounded-2xl bg-[#FF6B00] hover:bg-[#EA580C] text-white font-bold text-sm tracking-wide shadow-lg shadow-orange-500/25 transition-all duration-200 flex items-center justify-center space-x-2">
-                    <span x-show="!isSubmitting">Konfirmasi & Cetak Struk</span>
+                    <span x-show="!isSubmitting">Confirm & Print Receipt</span>
                     <span x-show="isSubmitting" class="flex items-center space-x-2">
                         <div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                        <span>Memproses Pesanan...</span>
+                        <span>Processing Order...</span>
                     </span>
                 </button>
             </div>
@@ -1213,17 +1213,17 @@
                     ✓
                 </div>
                 <div>
-                    <h3 class="text-lg font-black text-gray-900">Pembayaran Berhasil!</h3>
+                    <h3 class="text-lg font-black text-gray-900">Payment Successful!</h3>
                     <p class="text-xs text-gray-400 mt-0.5 font-mono" x-text="lastSuccessOrder?.order?.invoice_number"></p>
                 </div>
 
                 <div class="p-3.5 rounded-2xl bg-gray-50 text-xs space-y-1">
                     <div class="flex justify-between text-gray-500">
-                        <span>Total Bayar:</span>
+                        <span>Total Paid:</span>
                         <span class="font-bold text-gray-900 font-mono" x-text="formatRupiah(lastSuccessOrder?.order?.total_amount)"></span>
                     </div>
                     <div class="flex justify-between text-gray-500">
-                        <span>Kembalian:</span>
+                        <span>Change:</span>
                         <span class="font-bold text-emerald-600 font-mono text-sm" x-text="formatRupiah(lastSuccessOrder?.order?.change_amount)"></span>
                     </div>
                 </div>
@@ -1232,19 +1232,19 @@
                     <!-- Tombol Cetak Struk (Membuka popup print) -->
                     <a :href="lastSuccessOrder?.receipt_url" target="_blank"
                         class="w-full py-3 rounded-2xl bg-[#FF6B00] hover:bg-orange-600 text-white font-bold text-xs shadow-md shadow-orange-500/25 flex items-center justify-center space-x-1.5 transition-all">
-                        <span>🖨️ Cetak Struk Thermal</span>
+                        <span>🖨️ Print Thermal Receipt</span>
                     </a>
 
                     <!-- Tombol Unduh PDF -->
                     <a :href="lastSuccessOrder?.pdf_url"
                         class="w-full py-2.5 rounded-2xl bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold text-xs flex items-center justify-center space-x-1.5 transition-all">
-                        <span>📥 Unduh PDF Struk</span>
+                        <span>📥 Download PDF Receipt</span>
                     </a>
 
                     <!-- Tutup Modal & Transaksi Baru -->
                     <button type="button" @click="showSuccessModal = false"
                         class="w-full py-2 text-xs font-bold text-gray-400 hover:text-gray-600">
-                        Transaksi Baru (Selesai)
+                        New Transaction (Done)
                     </button>
                 </div>
             </div>
@@ -1263,8 +1263,8 @@
                             💼
                         </div>
                         <div>
-                            <h3 class="text-base font-extrabold text-gray-900" x-text="hasActiveShift ? 'Rekonsiliasi & Tutup Shift' : 'Buka Shift Kasir Baru'"></h3>
-                            <p class="text-[11px] text-gray-400" x-text="hasActiveShift ? 'Verifikasi saldo fisik uang tunai di laci kasir' : 'Tetapkan modal awal uang tunai sebelum melayani pesanan'"></p>
+                            <h3 class="text-base font-extrabold text-gray-900" x-text="hasActiveShift ? 'Reconcile & Close Shift' : 'Open New Cashier Shift'"></h3>
+                            <p class="text-[11px] text-gray-400" x-text="hasActiveShift ? 'Verify the physical cash balance in the register drawer' : 'Set the starting cash float before serving orders'"></p>
                         </div>
                     </div>
                     <button type="button" @click="showShiftModal = false" class="text-gray-400 hover:text-gray-600 text-lg">✕</button>
@@ -1274,7 +1274,7 @@
                 <div x-show="!hasActiveShift" class="space-y-4">
                     <div>
                         <label class="block text-xs font-extrabold text-gray-700 uppercase tracking-wider mb-1.5">
-                            Modal Awal Uang Tunai (Rp)
+                            Starting Cash Float (Rp)
                         </label>
                         <input type="number" x-model.number="startingCashInput"
                             class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-2xl text-base font-mono font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#FF6B00]">
@@ -1302,8 +1302,8 @@
 
                     <button type="button" @click="openShift()" :disabled="isShiftSubmitting"
                         class="w-full py-3.5 px-4 rounded-2xl bg-[#FF6B00] hover:bg-[#EA580C] text-white font-bold text-xs tracking-wide shadow-lg shadow-orange-500/25 transition-all flex items-center justify-center space-x-2">
-                        <span x-show="!isShiftSubmitting">Buka Shift Kasir Sekarang</span>
-                        <span x-show="isShiftSubmitting">Membuka Shift...</span>
+                        <span x-show="!isShiftSubmitting">Open Cashier Shift Now</span>
+                        <span x-show="isShiftSubmitting">Opening Shift...</span>
                     </button>
                 </div>
 
@@ -1312,27 +1312,27 @@
                     <!-- Summary Shift Details -->
                     <div class="p-3.5 rounded-2xl bg-gray-50 border border-gray-200 space-y-2 text-xs">
                         <div class="flex justify-between text-gray-500">
-                            <span>Waktu Mulai:</span>
+                            <span>Start Time:</span>
                             <span class="font-bold text-gray-900 font-mono" x-text="shiftData?.start_time"></span>
                         </div>
                         <div class="flex justify-between text-gray-500">
-                            <span>Modal Awal:</span>
+                            <span>Starting Cash:</span>
                             <span class="font-bold text-gray-900 font-mono" x-text="formatRupiah(shiftData?.starting_cash)"></span>
                         </div>
                         <div class="flex justify-between text-gray-500">
-                            <span>Penjualan Tunai:</span>
+                            <span>Cash Sales:</span>
                             <span class="font-bold text-emerald-600 font-mono" x-text="formatRupiah(shiftData?.cash_sales)"></span>
                         </div>
                         <div class="flex justify-between text-gray-500">
-                            <span>Penjualan Non-Tunai:</span>
+                            <span>Non-Cash Sales:</span>
                             <span class="font-bold text-blue-600 font-mono" x-text="formatRupiah(shiftData?.non_cash_sales)"></span>
                         </div>
                         <div class="flex justify-between text-gray-500">
-                            <span>Total Pesanan:</span>
-                            <span class="font-bold text-gray-900 font-mono" x-text="(shiftData?.orders_count || 0) + ' Order'"></span>
+                            <span>Total Orders:</span>
+                            <span class="font-bold text-gray-900 font-mono" x-text="(shiftData?.orders_count || 0) + ' Orders'"></span>
                         </div>
                         <div class="flex justify-between text-gray-900 pt-2 border-t border-gray-200 font-extrabold text-sm">
-                            <span>Kas Diharapkan di Laci:</span>
+                            <span>Expected Cash in Drawer:</span>
                             <span class="text-[#FF6B00] font-mono" x-text="formatRupiah(shiftData?.expected_cash)"></span>
                         </div>
                     </div>
@@ -1340,7 +1340,7 @@
                     <!-- Input Kas Fisik Aktual -->
                     <div>
                         <label class="block text-xs font-extrabold text-gray-700 uppercase tracking-wider mb-1.5">
-                            Hitungan Kas Fisik Aktual di Laci (Rp)
+                            Actual Physical Cash Count in Drawer (Rp)
                         </label>
                         <input type="number" x-model.number="actualCashInput"
                             class="w-full px-4 py-3 bg-white border border-gray-200 rounded-2xl text-base font-mono font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#FF6B00]">
@@ -1349,23 +1349,23 @@
                     <!-- Realtime Variance Preview -->
                     <div class="p-3 rounded-2xl border text-xs flex items-center justify-between"
                         :class="(actualCashInput - (shiftData?.expected_cash || 0)) === 0 ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : ((actualCashInput - (shiftData?.expected_cash || 0)) > 0 ? 'bg-amber-50 border-amber-200 text-amber-800' : 'bg-rose-50 border-rose-200 text-rose-800')">
-                        <span class="font-bold">Estimasi Selisih (Variance):</span>
+                        <span class="font-bold">Estimated Variance:</span>
                         <span class="font-mono font-black text-sm"
-                            x-text="(actualCashInput - (shiftData?.expected_cash || 0)) === 0 ? '✓ Seimbang (Rp 0)' : ((actualCashInput - (shiftData?.expected_cash || 0)) > 0 ? '+ ' + formatRupiah(actualCashInput - shiftData?.expected_cash) + ' (Surplus)' : '- ' + formatRupiah(Math.abs(actualCashInput - shiftData?.expected_cash)) + ' (Kurang)')"></span>
+                            x-text="(actualCashInput - (shiftData?.expected_cash || 0)) === 0 ? '✓ Balanced (Rp 0)' : ((actualCashInput - (shiftData?.expected_cash || 0)) > 0 ? '+ ' + formatRupiah(actualCashInput - shiftData?.expected_cash) + ' (Surplus)' : '- ' + formatRupiah(Math.abs(actualCashInput - shiftData?.expected_cash)) + ' (Shortage)')"></span>
                     </div>
 
                     <!-- Catatan Shift -->
                     <div>
-                        <label class="block text-xs font-semibold text-gray-500 mb-1">Catatan Penutupan (Opsional)</label>
-                        <input type="text" x-model="shiftNotesInput" placeholder="Contoh: Saldo klop, uang pecahan 50rb rapi"
+                        <label class="block text-xs font-semibold text-gray-500 mb-1">Closing Notes (Optional)</label>
+                        <input type="text" x-model="shiftNotesInput" placeholder="Example: Drawer balanced, 50k bills neatly stacked"
                             class="w-full px-3.5 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-xs text-gray-800 focus:outline-none focus:ring-1 focus:ring-[#FF6B00]">
                     </div>
 
                     <!-- Action Button -->
                     <button type="button" @click="closeShift()" :disabled="isShiftSubmitting"
                         class="w-full py-3.5 px-4 rounded-2xl bg-gray-900 hover:bg-black text-white font-bold text-xs tracking-wide shadow-lg transition-all flex items-center justify-center space-x-2">
-                        <span x-show="!isShiftSubmitting">Tutup Shift & Rekonsiliasi Kasir</span>
-                        <span x-show="isShiftSubmitting">Memproses Penutupan...</span>
+                        <span x-show="!isShiftSubmitting">Close Shift & Reconcile</span>
+                        <span x-show="isShiftSubmitting">Closing Shift...</span>
                     </button>
                 </div>
             </div>
@@ -1384,8 +1384,8 @@
                             ⏸️
                         </div>
                         <div>
-                            <h3 class="text-base font-extrabold text-gray-900">Pesanan Ditahan (Parkir)</h3>
-                            <p class="text-[11px] text-gray-400">Panggil kembali pesanan ke keranjang untuk melanjutkan transaksi</p>
+                            <h3 class="text-base font-extrabold text-gray-900">Held Orders</h3>
+                            <p class="text-[11px] text-gray-400">Resume a held order back to the cart to continue checkout</p>
                         </div>
                     </div>
                     <button type="button" @click="showHeldOrdersModal = false" class="text-gray-400 hover:text-gray-600 text-lg">✕</button>
@@ -1401,7 +1401,7 @@
                                     <div class="flex items-center space-x-2 text-[11px] text-gray-500 font-mono mt-0.5">
                                         <span x-text="'#' + ord.invoice_number"></span>
                                         <span>•</span>
-                                        <span x-text="ord.table ? 'Meja ' + ord.table.number : strtoupper(ord.order_type)"></span>
+                                        <span x-text="ord.table ? 'Table ' + ord.table.number : strtoupper(ord.order_type)"></span>
                                     </div>
                                 </div>
                                 <span class="text-xs font-black font-mono text-[#FF6B00]" x-text="formatRupiah(ord.total_amount)"></span>
@@ -1418,11 +1418,11 @@
                             <div class="flex items-center justify-end space-x-2 pt-2 border-t border-gray-200/60">
                                 <button type="button" @click="voidHeldOrder(ord.id)"
                                     class="px-3 py-1.5 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-[11px] font-bold transition-colors">
-                                    Void / Batal
+                                    Void / Cancel
                                 </button>
                                 <button type="button" @click="resumeHeldOrder(ord.id)"
                                     class="px-4 py-1.5 rounded-xl bg-[#FF6B00] hover:bg-[#EA580C] text-white text-[11px] font-bold shadow-xs transition-colors flex items-center space-x-1">
-                                    <span>Panggil ke Keranjang →</span>
+                                    <span>Resume to Cart →</span>
                                 </button>
                             </div>
                         </div>
@@ -1431,8 +1431,8 @@
                     <!-- Empty State -->
                     <div x-show="heldOrders.length === 0" class="py-10 text-center space-y-2">
                         <span class="text-3xl block">📋</span>
-                        <p class="text-xs font-bold text-gray-500">Tidak ada pesanan yang sedang diparkir/ditahan.</p>
-                        <p class="text-[11px] text-gray-400">Klik tombol "Parkir" di keranjang pesanan untuk menahan pesanan pelanggan.</p>
+                        <p class="text-xs font-bold text-gray-500">No held orders at the moment.</p>
+                        <p class="text-[11px] text-gray-400">Click the "Hold" button in the order cart to put a customer order on hold.</p>
                     </div>
                 </div>
             </div>

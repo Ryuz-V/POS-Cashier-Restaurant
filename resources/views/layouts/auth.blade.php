@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $title ?? 'Masuk' }} - Amarta Boga POS</title>
+    <title>{{ $title ?? 'Sign In' }} - Amarta Boga POS</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -33,13 +33,13 @@
 
                 <div class="space-y-4">
                     <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-brand-500/20 text-brand-400 border border-brand-500/30">
-                        Resto & Cafe Edition
+                        Restaurant & Cafe Edition
                     </span>
                     <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white leading-snug">
-                        Sistem Kasir & Dapur Cerdas Terintegrasi Real-Time
+                        Smart Real-Time Integrated POS & Kitchen System
                     </h2>
                     <p class="text-gray-400 text-sm leading-relaxed">
-                        Manajemen pesanan meja, pemantauan dapur interaktif (KDS), kalkulasi transaksi otomatis, dan laporan analitik bisnis dalam satu platform.
+                        Table order management, interactive kitchen display (KDS), automated transaction calculation, and business analytics reports in one platform.
                     </p>
                 </div>
             </div>
@@ -48,15 +48,15 @@
             <div class="relative z-10 space-y-3 pt-6 border-t border-gray-800/80 text-xs text-gray-300">
                 <div class="flex items-center space-x-3">
                     <div class="w-6 h-6 rounded-lg bg-brand-500/20 text-brand-400 flex items-center justify-center font-bold">✓</div>
-                    <span>Sinkronisasi pesanan langsung via Laravel Reverb</span>
+                    <span>Real-time order synchronization via Laravel Reverb</span>
                 </div>
                 <div class="flex items-center space-x-3">
                     <div class="w-6 h-6 rounded-lg bg-brand-500/20 text-brand-400 flex items-center justify-center font-bold">✓</div>
-                    <span>Dukungan cetak thermal 58mm & 80mm</span>
+                    <span>58mm & 80mm thermal receipt printing support</span>
                 </div>
                 <div class="flex items-center space-x-3">
                     <div class="w-6 h-6 rounded-lg bg-brand-500/20 text-brand-400 flex items-center justify-center font-bold">✓</div>
-                    <span>Pengurangan stok otomatis berbasis resep menu</span>
+                    <span>Automatic recipe-based stock deduction</span>
                 </div>
             </div>
         </div>

@@ -2,7 +2,7 @@
 <html>
 <head>
     <meta charset="utf-8">
-    <title>Struk-{{ $order->invoice_number }}</title>
+    <title>Receipt-{{ $order->invoice_number }}</title>
     <style>
         @page {
             margin: 4px;
@@ -31,7 +31,7 @@
         <div class="font-bold" style="font-size: 13px;">{{ strtoupper($settings['restaurant_name'] ?? 'AMARTA BOGA RESTO') }}</div>
         <div class="small">{{ $settings['restaurant_tagline'] ?? 'Cita Rasa Nusantara & Fusion Jepang' }}</div>
         <div class="small">{{ $settings['restaurant_address'] ?? 'Jl. Jenderal Sudirman Kav. 88, Jakarta Selatan' }}</div>
-        <div class="small">Telp: {{ $settings['restaurant_phone'] ?? '0812-3456-7890' }}</div>
+        <div class="small">Tel: {{ $settings['restaurant_phone'] ?? '0812-3456-7890' }}</div>
     </div>
 
     <div class="dashed"></div>
@@ -43,11 +43,11 @@
             <td class="text-right">{{ $order->created_at->format('d/m/y H:i') }}</td>
         </tr>
         <tr>
-            <td>Kasir: {{ $order->user?->name ?? 'Kasir Utama' }}</td>
+            <td>Cashier: {{ $order->user?->name ?? 'Main Cashier' }}</td>
             <td class="text-right font-bold">{{ strtoupper($order->order_type === 'dine_in' ? 'DINE IN' : 'TAKEAWAY') }}</td>
         </tr>
         <tr>
-            <td>Tamu : {{ $order->customer_name }}</td>
+            <td>Guest : {{ $order->customer_name }}</td>
             <td class="text-right font-bold">{{ $order->table ? $order->table->name : '-' }}</td>
         </tr>
     </table>
@@ -88,19 +88,19 @@
         </tr>
         @if ($order->discount_amount > 0)
             <tr>
-                <td>Diskon</td>
+                <td>Discount</td>
                 <td class="text-right">-Rp {{ number_format($order->discount_amount, 0, ',', '.') }}</td>
             </tr>
         @endif
         @if ($order->tax_amount > 0)
             <tr>
-                <td>PB1 ({{ (float)$order->tax_rate }}%)</td>
+                <td>Tax ({{ (float)$order->tax_rate }}%)</td>
                 <td class="text-right">Rp {{ number_format($order->tax_amount, 0, ',', '.') }}</td>
             </tr>
         @endif
         @if ($order->service_charge > 0)
             <tr>
-                <td>Servis ({{ (float)$order->service_charge_rate }}%)</td>
+                <td>Service ({{ (float)$order->service_charge_rate }}%)</td>
                 <td class="text-right">Rp {{ number_format($order->service_charge, 0, ',', '.') }}</td>
             </tr>
         @endif
@@ -111,12 +111,12 @@
             </td>
         </tr>
         <tr>
-            <td>Bayar ({{ $order->payments->pluck('payment_method')->implode('+') ?: 'Tunai' }})</td>
+            <td>Paid ({{ $order->payments->pluck('payment_method')->implode('+') ?: 'Cash' }})</td>
             <td class="text-right">Rp {{ number_format($order->paid_amount, 0, ',', '.') }}</td>
         </tr>
         @if ($order->change_amount > 0)
             <tr>
-                <td class="font-bold">Kembalian</td>
+                <td class="font-bold">Change</td>
                 <td class="text-right font-bold">Rp {{ number_format($order->change_amount, 0, ',', '.') }}</td>
             </tr>
         @endif
@@ -126,8 +126,8 @@
 
     <!-- Footer -->
     <div class="text-center small">
-        <div class="font-bold">TERIMA KASIH ATAS KUNJUNGAN ANDA</div>
-        <div>Kritik & Saran WA: {{ $settings['restaurant_phone'] ?? '0812-3456-7890' }}</div>
+        <div class="font-bold">THANK YOU FOR YOUR VISIT</div>
+        <div>Feedback WA: {{ $settings['restaurant_phone'] ?? '0812-3456-7890' }}</div>
         <div>WiFi: AmartaBoga-Guest | Pass: nikmat</div>
         <div style="font-size: 8px; margin-top: 6px;">--- Amarta Boga POS ---</div>
     </div>

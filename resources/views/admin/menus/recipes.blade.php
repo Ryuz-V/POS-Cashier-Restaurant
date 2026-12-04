@@ -1,4 +1,4 @@
-<x-layouts.app title="Resep Bahan Baku Menu" subtitle="Atur komposisi bahan yang otomatis terpotong dari inventaris saat menu dibayar">
+<x-layouts.app title="Menu Ingredient Recipe" subtitle="Configure ingredient composition automatically deducted from inventory when ordered">
     <div class="max-w-4xl mx-auto" x-data="{
         recipes: {{ $menu->recipes->map(fn($r) => ['ingredient_id' => $r->ingredient_id, 'quantity' => (float)$r->quantity_required])->toJson() }},
         addIngredient() {
@@ -20,7 +20,7 @@
                     </div>
                 </div>
                 <a href="{{ route('admin.menus.index') }}" class="text-xs font-bold text-gray-500 hover:text-gray-800">
-                    ← Kembali ke Menu
+                    ← Back to Menu
                 </a>
             </div>
 
@@ -28,9 +28,9 @@
             <div class="p-4 rounded-2xl bg-brand-50/60 border border-brand-100 text-xs text-brand-800 mb-6 flex items-start space-x-3">
                 <span class="text-base">💡</span>
                 <div>
-                    <p class="font-bold">Otomatisasi Pengurangan Stok Dapur (Automated BOM)</p>
+                    <p class="font-bold">Automated Kitchen Stock Deduction (Automated BOM)</p>
                     <p class="text-brand-700 mt-0.5">
-                        Setiap kali kasir memproses pesanan menu ini, stok bahan baku di bawah ini akan terpotong secara otomatis dari sistem inventaris.
+                        Whenever a cashier processes an order for this menu item, the ingredient stock below will be automatically deducted from the inventory system.
                     </p>
                 </div>
             </div>
@@ -39,10 +39,10 @@
                 @csrf
 
                 <div class="flex items-center justify-between pb-2">
-                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-gray-700">Daftar Komposisi Bahan</h4>
+                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-gray-700">Ingredient Composition List</h4>
                     <button type="button" @click="addIngredient()"
                         class="px-3.5 py-1.5 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-600 font-bold text-xs transition-colors">
-                        + Tambah Bahan Baku
+                        + Add Ingredient
                     </button>
                 </div>
 
@@ -53,10 +53,10 @@
                             <div class="flex-1">
                                 <select :name="'recipes[' + index + '][ingredient_id]'" x-model="r.ingredient_id" required
                                     class="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-xs text-gray-800">
-                                    <option value="">Pilih Bahan Baku</option>
+                                    <option value="">Select Ingredient</option>
                                     @foreach ($ingredients as $ing)
                                         <option value="{{ $ing->id }}">
-                                            {{ $ing->name }} (Satuan: {{ $ing->unit }} | Stok: {{ number_format($ing->current_stock, 0) }})
+                                            {{ $ing->name }} (Unit: {{ $ing->unit }} | Stock: {{ number_format($ing->current_stock, 0) }})
                                         </option>
                                     @endforeach
                                 </select>
@@ -65,9 +65,9 @@
                             <!-- Quantity Input -->
                             <div class="w-44 flex items-center space-x-1.5">
                                 <input type="number" step="0.01" min="0.01" :name="'recipes[' + index + '][quantity]'" x-model="r.quantity" required
-                                    placeholder="Jumlah"
+                                    placeholder="Quantity"
                                     class="w-full px-3 py-2 bg-white border border-gray-200 rounded-xl text-xs font-mono font-bold text-gray-800 text-right">
-                                <span class="text-xs font-semibold text-gray-500">Kebutuhan</span>
+                                <span class="text-xs font-semibold text-gray-500">Required</span>
                             </div>
 
                             <!-- Remove Button -->
@@ -79,18 +79,18 @@
                     </template>
 
                     <div x-show="recipes.length === 0" class="p-8 text-center border border-dashed border-gray-200 rounded-2xl text-xs text-gray-400">
-                        Belum ada komposisi bahan baku untuk menu ini. Klik tombol di atas untuk menambahkan.
+                        No ingredient composition has been set for this menu item. Click the button above to add one.
                     </div>
                 </div>
 
                 <!-- Submit Button -->
                 <div class="pt-6 border-t border-gray-100 flex items-center justify-end space-x-3">
                     <a href="{{ route('admin.menus.index') }}" class="px-5 py-2.5 rounded-2xl bg-gray-100 text-gray-600 font-bold text-xs hover:bg-gray-200">
-                        Batal
+                        Cancel
                     </a>
                     <button type="submit"
                         class="px-6 py-2.5 rounded-2xl bg-gradient-to-r from-brand-500 to-brand-600 hover:from-brand-600 text-white font-bold text-xs shadow-md shadow-brand-500/25">
-                        Simpan Resep Menu
+                        Save Menu Recipe
                     </button>
                 </div>
             </form>

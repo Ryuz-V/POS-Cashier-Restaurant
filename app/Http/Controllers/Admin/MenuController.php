@@ -104,7 +104,7 @@ class MenuController extends Controller
                     if (!empty($v['name'])) {
                         MenuVariant::create([
                             'menu_id' => $menu->id,
-                            'group_name' => $v['group'] ?? 'Pilihan',
+                            'group_name' => $v['group'] ?? 'Options',
                             'name' => $v['name'],
                             'price_adjustment' => $v['price'] ?? 0,
                             'is_available' => true,
@@ -130,19 +130,19 @@ class MenuController extends Controller
 
         ActivityLog::log(
             'CREATE_MENU',
-            "Administrator membuat menu baru: {$menu->name} (Rp " . number_format($menu->price, 0) . ")"
+            "Administrator created a new menu item: {$menu->name} (Rp " . number_format($menu->price, 0) . ")"
         );
 
         if ($request->wantsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => "Menu {$menu->name} berhasil ditambahkan!",
+                'message' => "Menu {$menu->name} added successfully!",
                 'data' => $menu->load(['variants', 'addons'])
             ], 201);
         }
 
         return redirect()->route('admin.menus.index')
-            ->with('success', "Menu {$menu->name} berhasil ditambahkan!");
+            ->with('success', "Menu {$menu->name} added successfully!");
     }
 
     public function edit(Menu $menu): View
@@ -186,7 +186,7 @@ class MenuController extends Controller
                     if (!empty($v['name'])) {
                         MenuVariant::create([
                             'menu_id' => $menu->id,
-                            'group_name' => $v['group'] ?? 'Pilihan',
+                            'group_name' => $v['group'] ?? 'Options',
                             'name' => $v['name'],
                             'price_adjustment' => $v['price'] ?? 0,
                             'is_available' => true,
@@ -213,19 +213,19 @@ class MenuController extends Controller
 
         ActivityLog::log(
             'UPDATE_MENU',
-            "Administrator memperbarui menu: {$menu->name}"
+            "Administrator updated menu item: {$menu->name}"
         );
 
         if ($request->wantsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => "Menu {$menu->name} berhasil diperbarui!",
+                'message' => "Menu {$menu->name} updated successfully!",
                 'data' => $menu->load(['variants', 'addons'])
             ]);
         }
 
         return redirect()->route('admin.menus.index')
-            ->with('success', "Menu {$menu->name} berhasil diperbarui!");
+            ->with('success', "Menu {$menu->name} updated successfully!");
     }
 
     public function show(Request $request, Menu $menu)
@@ -249,18 +249,18 @@ class MenuController extends Controller
 
         ActivityLog::log(
             'DELETE_MENU',
-            "Administrator menghapus menu: {$name}"
+            "Administrator deleted menu item: {$name}"
         );
 
         if ($request->wantsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => "Menu {$name} berhasil dihapus."
+                'message' => "Menu {$name} deleted successfully."
             ]);
         }
 
         return redirect()->route('admin.menus.index')
-            ->with('success', "Menu {$name} berhasil dihapus.");
+            ->with('success', "Menu {$name} deleted successfully.");
     }
 
     public function toggleAvailability(Request $request, Menu $menu)
@@ -268,7 +268,7 @@ class MenuController extends Controller
         $menu->is_available = !$menu->is_available;
         $menu->save();
 
-        $statusText = $menu->is_available ? 'Tersedia' : 'Habis (Sold Out)';
+        $statusText = $menu->is_available ? 'Available' : 'Sold Out';
 
         // Real-time broadcast to Cashier & Kitchen!
         try {
@@ -279,7 +279,7 @@ class MenuController extends Controller
 
         ActivityLog::log(
             'TOGGLE_MENU_AVAILABILITY',
-            "Ketersediaan menu {$menu->name} diubah menjadi {$statusText}",
+            "Menu {$menu->name} availability changed to {$statusText}",
             ['menu_id' => $menu->id, 'is_available' => $menu->is_available]
         );
 
@@ -287,11 +287,11 @@ class MenuController extends Controller
             return response()->json([
                 'success' => true,
                 'is_available' => $menu->is_available,
-                'message' => "Status menu {$menu->name} diubah menjadi {$statusText}."
+                'message' => "Menu {$menu->name} status changed to {$statusText}."
             ]);
         }
 
-        return back()->with('success', "Status menu {$menu->name} diubah menjadi {$statusText}.");
+        return back()->with('success', "Menu {$menu->name} status changed to {$statusText}.");
     }
 
     public function recipes(Menu $menu): View
@@ -328,18 +328,18 @@ class MenuController extends Controller
 
         ActivityLog::log(
             'UPDATE_RECIPES',
-            "Administrator memperbarui komposisi resep bahan baku untuk: {$menu->name}"
+            "Administrator updated ingredient recipe for: {$menu->name}"
         );
 
         if ($request->wantsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => "Resep bahan baku untuk {$menu->name} berhasil disimpan!",
+                'message' => "Ingredient recipe for {$menu->name} saved successfully!",
                 'data' => $menu->load('recipes.ingredient')
             ]);
         }
 
         return redirect()->route('admin.menus.index')
-            ->with('success', "Resep bahan baku untuk {$menu->name} berhasil disimpan!");
+            ->with('success', "Ingredient recipe for {$menu->name} saved successfully!");
     }
 }

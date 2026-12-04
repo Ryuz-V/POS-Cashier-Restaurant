@@ -42,10 +42,10 @@ class UpdateMenuRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'category_id.required' => 'Pilih kategori menu.',
-            'name.required' => 'Nama menu wajib diisi.',
-            'price.required' => 'Harga jual wajib diisi.',
-            'image.max' => 'Ukuran foto maksimal 2MB.',
+            'category_id.required' => 'Please select a menu category.',
+            'name.required' => 'Menu name is required.',
+            'price.required' => 'Selling price is required.',
+            'image.max' => 'Image size must not exceed 2MB.',
         ];
     }
 }

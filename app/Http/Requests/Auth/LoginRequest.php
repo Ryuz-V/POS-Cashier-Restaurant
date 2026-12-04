@@ -28,9 +28,9 @@ class LoginRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'email.required' => 'Email wajib diisi.',
-            'email.email' => 'Format email tidak valid.',
-            'password.required' => 'Password wajib diisi.',
+            'email.required' => 'Email is required.',
+            'email.email' => 'Please enter a valid email address.',
+            'password.required' => 'Password is required.',
         ];
     }
 
@@ -45,7 +45,7 @@ class LoginRequest extends FormRequest
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
-                'email' => 'Kombinasi email dan kata sandi tidak cocok dengan data kami.',
+                'email' => 'The provided credentials do not match our records.',
             ]);
         }
 
@@ -57,7 +57,7 @@ class LoginRequest extends FormRequest
             $this->session()->regenerateToken();
 
             throw ValidationException::withMessages([
-                'email' => 'Akun Anda dinonaktifkan oleh Administrator. Silakan hubungi manajemen.',
+                'email' => 'Your account has been deactivated by an Administrator. Please contact management.',
             ]);
         }
 

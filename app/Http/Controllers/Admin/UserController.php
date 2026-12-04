@@ -68,20 +68,20 @@ class UserController extends Controller
 
         ActivityLog::log(
             'CREATE_USER',
-            "Administrator membuat pengguna baru: {$user->name} ({$validated['role']})",
+            "Administrator created a new user: {$user->name} ({$validated['role']})",
             ['user_id' => $user->id, 'role' => $validated['role']]
         );
 
         if ($request->wantsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => "Pengguna {$user->name} berhasil ditambahkan!",
+                'message' => "User {$user->name} added successfully!",
                 'data' => $user->load('roles')
             ], 201);
         }
 
         return redirect()->route('admin.users.index')
-            ->with('success', "Pengguna {$user->name} berhasil ditambahkan!");
+            ->with('success', "User {$user->name} added successfully!");
     }
 
     public function show(Request $request, User $user)
@@ -126,20 +126,20 @@ class UserController extends Controller
 
         ActivityLog::log(
             'UPDATE_USER',
-            "Administrator memperbarui data pengguna: {$user->name}",
+            "Administrator updated user: {$user->name}",
             ['user_id' => $user->id, 'role' => $validated['role']]
         );
 
         if ($request->wantsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => "Data pengguna {$user->name} berhasil diperbarui!",
+                'message' => "User {$user->name} updated successfully!",
                 'data' => $user->load('roles')
             ]);
         }
 
         return redirect()->route('admin.users.index')
-            ->with('success', "Data pengguna {$user->name} berhasil diperbarui!");
+            ->with('success', "User {$user->name} updated successfully!");
     }
 
     public function destroy(Request $request, User $user)
@@ -148,10 +148,10 @@ class UserController extends Controller
             if ($request->wantsJson()) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Anda tidak dapat menghapus akun Anda sendiri.'
+                    'message' => 'You cannot delete your own account.'
                 ], 422);
             }
-            return back()->with('error', 'Anda tidak dapat menghapus akun Anda sendiri.');
+            return back()->with('error', 'You cannot delete your own account.');
         }
 
         $userName = $user->name;
@@ -159,19 +159,19 @@ class UserController extends Controller
 
         ActivityLog::log(
             'DELETE_USER',
-            "Administrator menghapus akun pengguna: {$userName}",
+            "Administrator deleted user account: {$userName}",
             ['deleted_user_id' => $user->id]
         );
 
         if ($request->wantsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => "Pengguna {$userName} berhasil dihapus."
+                'message' => "User {$userName} deleted successfully."
             ]);
         }
 
         return redirect()->route('admin.users.index')
-            ->with('success', "Pengguna {$userName} berhasil dihapus.");
+            ->with('success', "User {$userName} deleted successfully.");
     }
 
     public function toggleStatus(Request $request, User $user)
@@ -180,20 +180,20 @@ class UserController extends Controller
             if ($request->wantsJson()) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Anda tidak dapat menonaktifkan akun Anda sendiri.'
+                    'message' => 'You cannot deactivate your own account.'
                 ], 422);
             }
-            return back()->with('error', 'Anda tidak dapat menonaktifkan akun Anda sendiri.');
+            return back()->with('error', 'You cannot deactivate your own account.');
         }
 
         $user->is_active = !$user->is_active;
         $user->save();
 
-        $statusText = $user->is_active ? 'diaktifkan' : 'dinonaktifkan';
+        $statusText = $user->is_active ? 'activated' : 'deactivated';
 
         ActivityLog::log(
             'TOGGLE_USER_STATUS',
-            "Status akun {$user->name} {$statusText}",
+            "Account status for {$user->name} {$statusText}",
             ['user_id' => $user->id, 'is_active' => $user->is_active]
         );
 
@@ -201,10 +201,10 @@ class UserController extends Controller
             return response()->json([
                 'success' => true,
                 'is_active' => $user->is_active,
-                'message' => "Akun {$user->name} berhasil {$statusText}."
+                'message' => "Account {$user->name} has been {$statusText}."
             ]);
         }
 
-        return back()->with('success', "Akun {$user->name} berhasil {$statusText}.");
+        return back()->with('success', "Account {$user->name} has been {$statusText}.");
     }
 }

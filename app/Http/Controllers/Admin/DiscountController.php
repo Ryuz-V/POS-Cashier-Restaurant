@@ -41,19 +41,19 @@ class DiscountController extends Controller
 
         ActivityLog::log(
             'CREATE_DISCOUNT',
-            "Administrator membuat promo/diskon baru: {$discount->name}"
+            "Administrator created a new discount/promo: {$discount->name}"
         );
 
         if ($request->wantsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => "Diskon {$discount->name} berhasil ditambahkan!",
+                'message' => "Discount {$discount->name} added successfully!",
                 'data' => $discount
             ], 201);
         }
 
         return redirect()->route('admin.discounts.index')
-            ->with('success', "Diskon {$discount->name} berhasil ditambahkan!");
+            ->with('success', "Discount {$discount->name} added successfully!");
     }
 
     public function show(Request $request, Discount $discount)
@@ -94,19 +94,19 @@ class DiscountController extends Controller
 
         ActivityLog::log(
             'UPDATE_DISCOUNT',
-            "Administrator memperbarui promo/diskon: {$discount->name}"
+            "Administrator updated discount/promo: {$discount->name}"
         );
 
         if ($request->wantsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => "Diskon {$discount->name} berhasil diperbarui!",
+                'message' => "Discount {$discount->name} updated successfully!",
                 'data' => $discount
             ]);
         }
 
         return redirect()->route('admin.discounts.index')
-            ->with('success', "Diskon {$discount->name} berhasil diperbarui!");
+            ->with('success', "Discount {$discount->name} updated successfully!");
     }
 
     public function destroy(Request $request, Discount $discount)
@@ -116,18 +116,18 @@ class DiscountController extends Controller
 
         ActivityLog::log(
             'DELETE_DISCOUNT',
-            "Administrator menghapus promo/diskon: {$name}"
+            "Administrator deleted discount/promo: {$name}"
         );
 
         if ($request->wantsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => "Diskon {$name} berhasil dihapus."
+                'message' => "Discount {$name} deleted successfully."
             ]);
         }
 
         return redirect()->route('admin.discounts.index')
-            ->with('success', "Diskon {$name} berhasil dihapus.");
+            ->with('success', "Discount {$name} deleted successfully.");
     }
 
     public function toggleStatus(Request $request, Discount $discount)
@@ -135,16 +135,16 @@ class DiscountController extends Controller
         $discount->is_active = !$discount->is_active;
         $discount->save();
 
-        $status = $discount->is_active ? 'diaktifkan' : 'dinonaktifkan';
+        $status = $discount->is_active ? 'activated' : 'deactivated';
 
         if ($request->wantsJson()) {
             return response()->json([
                 'success' => true,
                 'is_active' => $discount->is_active,
-                'message' => "Promo {$discount->name} berhasil {$status}."
+                'message' => "Promo {$discount->name} has been {$status}."
             ]);
         }
 
-        return back()->with('success', "Promo {$discount->name} berhasil {$status}.");
+        return back()->with('success', "Promo {$discount->name} has been {$status}.");
     }
 }

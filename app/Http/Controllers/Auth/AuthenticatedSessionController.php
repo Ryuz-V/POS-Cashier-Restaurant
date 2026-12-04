@@ -28,25 +28,24 @@ class AuthenticatedSessionController extends Controller
         // Audit log login
         ActivityLog::log(
             'LOGIN',
-            'Pengguna ' . $user->name . ' berhasil masuk ke sistem POS.',
+            'User ' . $user->name . ' logged into the POS system.',
             ['role' => $user->getRoleNames()->first() ?? 'none'],
             $user->id
         );
 
         // Redirect based on role
         if ($user->hasRole('admin')) {
-            return redirect()->intended(route('admin.dashboard'))
-                ->with('success', 'Selamat datang kembali, Administrator ' . $user->name . '!');
+            return redirect()->intended(route('admin.dashboard'));
         }
 
         if ($user->hasRole('koki')) {
             return redirect()->intended(route('kds.index'))
-                ->with('success', 'Halo Chef ' . $user->name . '! Kitchen Display System siap.');
+                ->with('success', 'Hello Chef ' . $user->name . '! Kitchen Display System is ready.');
         }
 
         // Staff / Kasir default
         return redirect()->intended(route('pos.index'))
-            ->with('success', 'Selamat bertugas, ' . $user->name . '! Sistem kasir siap digunakan.');
+            ->with('success', 'Welcome back, ' . $user->name . '! The cashier system is ready.');
     }
 
     public function destroy(Request $request): RedirectResponse
@@ -56,7 +55,7 @@ class AuthenticatedSessionController extends Controller
         if ($user) {
             ActivityLog::log(
                 'LOGOUT',
-                'Pengguna ' . $user->name . ' telah keluar dari sistem POS.',
+                'User ' . $user->name . ' logged out of the POS system.',
                 [],
                 $user->id
             );
@@ -69,6 +68,6 @@ class AuthenticatedSessionController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()->route('login')
-            ->with('info', 'Anda telah berhasil keluar dari sistem.');
+            ->with('info', 'You have been logged out successfully.');
     }
 }

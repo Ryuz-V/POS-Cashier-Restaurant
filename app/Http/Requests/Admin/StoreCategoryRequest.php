@@ -24,7 +24,7 @@ class StoreCategoryRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => 'Nama kategori wajib diisi.',
+            'name.required' => 'Category name is required.',
         ];
     }
 }

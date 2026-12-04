@@ -1,11 +1,11 @@
-<x-layouts.app title="Riwayat Mutasi Stok Bahan" subtitle="Audit trail lengkap seluruh pergerakan stok bahan baku dapur restoran">
+<x-layouts.app title="Stock Movement History" subtitle="Complete audit trail of all restaurant kitchen ingredient stock movements">
     <div class="space-y-6">
         <!-- Filter Bar -->
         <div class="bg-white rounded-3xl p-6 border border-gray-100 shadow-soft flex flex-col sm:flex-row items-center justify-between gap-4">
             <form method="GET" action="{{ route('admin.inventory.movements') }}" class="flex flex-wrap items-center gap-3 w-full sm:w-auto">
                 <select name="ingredient_id" onchange="this.form.submit()"
                     class="py-2.5 px-4 bg-gray-50 border border-gray-200 rounded-2xl text-xs text-gray-700">
-                    <option value="">Semua Bahan Baku</option>
+                    <option value="">All Ingredients</option>
                     @foreach ($ingredients as $ing)
                         <option value="{{ $ing->id }}" {{ request('ingredient_id') == $ing->id ? 'selected' : '' }}>
                             {{ $ing->name }}
@@ -15,11 +15,11 @@
 
                 <select name="type" onchange="this.form.submit()"
                     class="py-2.5 px-4 bg-gray-50 border border-gray-200 rounded-2xl text-xs text-gray-700">
-                    <option value="">Semua Jenis Mutasi</option>
-                    <option value="in" {{ request('type') === 'in' ? 'selected' : '' }}>Masuk (Pembelian)</option>
-                    <option value="waste" {{ request('type') === 'waste' ? 'selected' : '' }}>Limbah / Rusak</option>
-                    <option value="adjustment" {{ request('type') === 'adjustment' ? 'selected' : '' }}>Stok Opname</option>
-                    <option value="order_deduction" {{ request('type') === 'order_deduction' ? 'selected' : '' }}>Pengurangan Order POS</option>
+                    <option value="">All Movement Types</option>
+                    <option value="in" {{ request('type') === 'in' ? 'selected' : '' }}>Stock In (Purchase)</option>
+                    <option value="waste" {{ request('type') === 'waste' ? 'selected' : '' }}>Waste / Spoiled</option>
+                    <option value="adjustment" {{ request('type') === 'adjustment' ? 'selected' : '' }}>Stock Count</option>
+                    <option value="order_deduction" {{ request('type') === 'order_deduction' ? 'selected' : '' }}>POS Order Deduction</option>
                 </select>
 
                 @if(request()->anyFilled(['ingredient_id', 'type']))
@@ -29,7 +29,7 @@
 
             <a href="{{ route('admin.inventory.index') }}"
                 class="text-xs font-bold text-gray-500 hover:text-gray-800">
-                ← Kembali ke Inventaris
+                ← Back to Inventory
             </a>
         </div>
 
@@ -39,13 +39,13 @@
                 <table class="w-full text-left text-xs">
                     <thead>
                         <tr class="bg-gray-50/60 border-b border-gray-100 text-gray-400 uppercase tracking-wider">
-                            <th class="py-4 px-6 font-extrabold">Waktu</th>
-                            <th class="py-4 px-6 font-extrabold">Bahan Baku</th>
-                            <th class="py-4 px-6 font-extrabold">Tipe Mutasi</th>
-                            <th class="py-4 px-6 font-extrabold">Stok Awal</th>
-                            <th class="py-4 px-6 font-extrabold">Perubahan</th>
-                            <th class="py-4 px-6 font-extrabold">Stok Akhir</th>
-                            <th class="py-4 px-6 font-extrabold">Keterangan</th>
+                            <th class="py-4 px-6 font-extrabold">Time</th>
+                            <th class="py-4 px-6 font-extrabold">Ingredient</th>
+                            <th class="py-4 px-6 font-extrabold">Movement Type</th>
+                            <th class="py-4 px-6 font-extrabold">Initial Stock</th>
+                            <th class="py-4 px-6 font-extrabold">Change</th>
+                            <th class="py-4 px-6 font-extrabold">Final Stock</th>
+                            <th class="py-4 px-6 font-extrabold">Notes</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100">
@@ -67,7 +67,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="py-12 text-center text-gray-400">Belum ada riwayat mutasi stok.</td>
+                                <td colspan="7" class="py-12 text-center text-gray-400">No stock movement history yet.</td>
                             </tr>
                         @endforelse
                     </tbody>

@@ -1,13 +1,13 @@
-<x-layouts.app title="Edit Pengguna" subtitle="Perbarui data profil, peran akses, atau reset kata sandi pengguna">
+<x-layouts.app title="Edit User" subtitle="Update profile details, access role, or reset user password">
     <div class="max-w-3xl mx-auto space-y-6">
         <div class="bg-white rounded-3xl p-8 border border-gray-100 shadow-soft">
             <div class="flex items-center justify-between pb-6 mb-6 border-b border-gray-100">
                 <div>
-                    <h3 class="text-lg font-black text-gray-900">Perbarui Profil: {{ $user->name }}</h3>
-                    <p class="text-xs text-gray-400 mt-0.5">ID Pengguna: #{{ $user->id }}</p>
+                    <h3 class="text-lg font-black text-gray-900">Update Profile: {{ $user->name }}</h3>
+                    <p class="text-xs text-gray-400 mt-0.5">User ID: #{{ $user->id }}</p>
                 </div>
                 <a href="{{ route('admin.users.index') }}" class="text-xs font-bold text-gray-500 hover:text-gray-800">
-                    ← Kembali
+                    ← Back
                 </a>
             </div>
 
@@ -17,7 +17,7 @@
 
                 <!-- Name -->
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Nama Lengkap</label>
+                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Full Name</label>
                     <input type="text" name="name" value="{{ old('name', $user->name) }}" required
                         class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-2xl text-xs focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 text-gray-900">
                     @error('name') <p class="text-xs text-rose-500 mt-1 font-semibold">{{ $message }}</p> @enderror
@@ -26,13 +26,13 @@
                 <!-- Email & Phone Grid -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Email Login</label>
+                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Login Email</label>
                         <input type="email" name="email" value="{{ old('email', $user->email) }}" required
                             class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-2xl text-xs focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 text-gray-900">
                         @error('email') <p class="text-xs text-rose-500 mt-1 font-semibold">{{ $message }}</p> @enderror
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Nomor Telepon / WA</label>
+                        <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Phone / WhatsApp Number</label>
                         <input type="text" name="phone" value="{{ old('phone', $user->phone) }}"
                             class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-2xl text-xs focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 text-gray-900">
                         @error('phone') <p class="text-xs text-rose-500 mt-1 font-semibold">{{ $message }}</p> @enderror
@@ -41,7 +41,7 @@
 
                 <!-- Role Selection -->
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Peran (Role Akses)</label>
+                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Role (Access Permission)</label>
                     <div class="grid grid-cols-3 gap-3">
                         @php
                             $currentRole = $user->roles->first()?->name ?? 'staff';
@@ -53,7 +53,7 @@
                                 <div>
                                     <p class="text-xs font-bold uppercase text-gray-800">{{ $r->name }}</p>
                                     <p class="text-[10px] text-gray-400 mt-0.5">
-                                        {{ $r->name === 'admin' ? 'Akses Penuh' : ($r->name === 'koki' ? 'Layar Dapur' : 'Kasir & POS') }}
+                                        {{ $r->name === 'admin' ? 'Full Access' : ($r->name === 'koki' ? 'Kitchen Display' : 'Cashier & POS') }}
                                     </p>
                                 </div>
                             </label>
@@ -64,9 +64,9 @@
                 <!-- Password (Optional on edit) -->
                 <div>
                     <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
-                        Reset Kata Sandi <span class="text-gray-400 normal-case">(Kosongkan jika tidak ingin mengubah)</span>
+                        Reset Password <span class="text-gray-400 normal-case">(Leave blank to keep current password)</span>
                     </label>
-                    <input type="password" name="password" placeholder="Ketik kata sandi baru minimal 6 karakter"
+                    <input type="password" name="password" placeholder="Enter new password (minimum 6 characters)"
                         class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-2xl text-xs focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 text-gray-900">
                     @error('password') <p class="text-xs text-rose-500 mt-1 font-semibold">{{ $message }}</p> @enderror
                 </div>
@@ -75,17 +75,17 @@
                 <div class="flex items-center space-x-3 pt-2">
                     <input type="checkbox" name="is_active" id="is_active" value="1" {{ old('is_active', $user->is_active) ? 'checked' : '' }}
                         class="w-4 h-4 rounded text-brand-500 border-gray-300 focus:ring-brand-500 cursor-pointer">
-                    <label for="is_active" class="text-xs font-bold text-gray-700 cursor-pointer">Akun Aktif (Dapat Login)</label>
+                    <label for="is_active" class="text-xs font-bold text-gray-700 cursor-pointer">Active Account (Can Log In)</label>
                 </div>
 
                 <!-- Action Button -->
                 <div class="pt-6 border-t border-gray-100 flex items-center justify-end space-x-3">
                     <a href="{{ route('admin.users.index') }}" class="px-5 py-3 rounded-2xl bg-gray-100 text-gray-600 font-bold text-xs hover:bg-gray-200 transition-colors">
-                        Batal
+                        Cancel
                     </a>
                     <button type="submit"
                         class="px-6 py-3 rounded-2xl bg-gradient-to-r from-brand-500 to-brand-600 hover:from-brand-600 hover:to-brand-700 text-white font-bold text-xs shadow-md shadow-brand-500/25 transition-all">
-                        Perbarui Pengguna
+                        Update User
                     </button>
                 </div>
             </form>
@@ -94,7 +94,7 @@
         <!-- Recent Activity Logs for this user -->
         @if ($activityLogs->count() > 0)
             <div class="bg-white rounded-3xl p-6 border border-gray-100 shadow-soft">
-                <h4 class="text-xs font-black uppercase tracking-wider text-gray-400 mb-4">Log Aktivitas Terakhir Pengguna Ini</h4>
+                <h4 class="text-xs font-black uppercase tracking-wider text-gray-400 mb-4">Recent Activity Logs for This User</h4>
                 <div class="space-y-3">
                     @foreach ($activityLogs as $log)
                         <div class="p-3 rounded-2xl bg-gray-50 flex items-center justify-between text-xs">

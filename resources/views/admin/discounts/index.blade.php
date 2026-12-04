@@ -1,15 +1,15 @@
-<x-layouts.app title="Promo & Diskon Restoran" subtitle="Kelola potongan harga, kode voucher diskon, batas pemakaian, dan minimal belanja">
+<x-layouts.app title="Restaurant Promos & Discounts" subtitle="Manage price discounts, voucher codes, usage limits, and minimum spend">
     <div class="space-y-6">
         <!-- Top Action Bar -->
         <div class="bg-white rounded-3xl p-6 border border-gray-100 shadow-soft flex items-center justify-between">
             <div>
-                <h3 class="font-black text-gray-900 text-lg">Daftar Promo & Voucher</h3>
-                <p class="text-xs text-gray-400 mt-0.5">Program diskon aktif untuk meningkatkan penjualan resto</p>
+                <h3 class="font-black text-gray-900 text-lg">Promos & Vouchers</h3>
+                <p class="text-xs text-gray-400 mt-0.5">Active discount programs to boost restaurant sales</p>
             </div>
 
             <a href="{{ route('admin.discounts.create') }}"
                 class="py-2.5 px-5 rounded-2xl bg-gradient-to-r from-brand-500 to-brand-600 hover:from-brand-600 text-white font-bold text-xs shadow-md shadow-brand-500/25 transition-all">
-                + Tambah Promo Baru
+                + Add New Promo
             </a>
         </div>
 
@@ -19,13 +19,13 @@
                 <table class="w-full text-left text-xs">
                     <thead>
                         <tr class="bg-gray-50/60 border-b border-gray-100 text-gray-400 uppercase tracking-wider">
-                            <th class="py-4 px-6 font-extrabold">Nama Promo</th>
-                            <th class="py-4 px-6 font-extrabold">Kode Voucher</th>
-                            <th class="py-4 px-6 font-extrabold">Nilai Potongan</th>
-                            <th class="py-4 px-6 font-extrabold">Min. Belanja</th>
-                            <th class="py-4 px-6 font-extrabold">Pemakaian</th>
+                            <th class="py-4 px-6 font-extrabold">Promo Name</th>
+                            <th class="py-4 px-6 font-extrabold">Voucher Code</th>
+                            <th class="py-4 px-6 font-extrabold">Discount Value</th>
+                            <th class="py-4 px-6 font-extrabold">Min. Spend</th>
+                            <th class="py-4 px-6 font-extrabold">Usage</th>
                             <th class="py-4 px-6 font-extrabold">Status</th>
-                            <th class="py-4 px-6 font-extrabold text-right">Aksi</th>
+                            <th class="py-4 px-6 font-extrabold text-right">Actions</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100">
@@ -35,9 +35,9 @@
                                     <p class="font-bold text-gray-900 text-sm">{{ $d->name }}</p>
                                     <p class="text-gray-400 text-[10px]">
                                         @if($d->start_date && $d->end_date)
-                                            Berlaku: {{ $d->start_date->format('d/m/y') }} s/d {{ $d->end_date->format('d/m/y') }}
+                                            Valid: {{ $d->start_date->format('d/m/y') }} to {{ $d->end_date->format('d/m/y') }}
                                         @else
-                                            Berlaku tanpa batas waktu
+                                            Valid indefinitely
                                         @endif
                                     </p>
                                 </td>
@@ -47,14 +47,14 @@
                                             {{ $d->code }}
                                         </span>
                                     @else
-                                        <span class="text-gray-400 italic">Diskon Otomatis</span>
+                                        <span class="text-gray-400 italic">Automatic Discount</span>
                                     @endif
                                 </td>
                                 <td class="py-4 px-6 font-mono font-black text-brand-500 text-sm">
                                     @if ($d->type === 'percentage')
                                         {{ number_format($d->value, 0) }}%
                                         @if ($d->max_discount)
-                                            <span class="text-[10px] text-gray-400 font-sans font-normal block">Maks. Rp {{ number_format($d->max_discount, 0, ',', '.') }}</span>
+                                            <span class="text-[10px] text-gray-400 font-sans font-normal block">Max. Rp {{ number_format($d->max_discount, 0, ',', '.') }}</span>
                                         @endif
                                     @else
                                         Rp {{ number_format($d->value, 0, ',', '.') }}
@@ -74,7 +74,7 @@
                                         <button type="submit"
                                             class="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-bold {{ $d->is_active ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-gray-100 text-gray-500' }}">
                                             <span class="w-1.5 h-1.5 rounded-full {{ $d->is_active ? 'bg-emerald-500' : 'bg-gray-400' }}"></span>
-                                            <span>{{ $d->is_active ? 'Aktif' : 'Nonaktif' }}</span>
+                                            <span>{{ $d->is_active ? 'Active' : 'Inactive' }}</span>
                                         </button>
                                     </form>
                                 </td>
@@ -83,19 +83,19 @@
                                         class="inline-flex px-3 py-1.5 rounded-xl bg-gray-50 hover:bg-brand-50 text-gray-600 hover:text-brand-600 font-bold text-xs border border-gray-200 transition-colors">
                                         Edit
                                     </a>
-                                    <form method="POST" action="{{ route('admin.discounts.destroy', $d) }}" class="inline" onsubmit="return confirm('Hapus diskon {{ $d->name }}?')">
+                                    <form method="POST" action="{{ route('admin.discounts.destroy', $d) }}" class="inline" onsubmit="return confirm('Delete discount {{ $d->name }}?')">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit"
                                             class="inline-flex px-3 py-1.5 rounded-xl bg-gray-50 hover:bg-rose-50 text-gray-600 hover:text-rose-600 font-bold text-xs border border-gray-200 transition-colors">
-                                            Hapus
+                                            Delete
                                         </button>
                                     </form>
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="py-12 text-center text-gray-400">Belum ada promo atau voucher dibuat.</td>
+                                <td colspan="7" class="py-12 text-center text-gray-400">No promos or vouchers created yet.</td>
                             </tr>
                         @endforelse
                     </tbody>

@@ -31,11 +31,11 @@ class UpdateUserRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => 'Nama pengguna wajib diisi.',
-            'email.required' => 'Email wajib diisi.',
-            'email.unique' => 'Email ini sudah terdaftar untuk pengguna lain.',
-            'role.required' => 'Peran (Role) pengguna wajib dipilih.',
-            'password.min' => 'Password baru minimal 6 karakter.',
+            'name.required' => 'User name is required.',
+            'email.required' => 'Email is required.',
+            'email.unique' => 'This email is already registered to another user.',
+            'role.required' => 'User role is required.',
+            'password.min' => 'New password must be at least 6 characters.',
         ];
     }
 }
